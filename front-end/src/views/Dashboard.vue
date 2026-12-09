@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useProjectStore } from '@stores/projectStore';
 import { useDialogStore } from '@stores/dialogStore';
+import { usePwaStore } from '@stores/pwaStore';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import {
@@ -9,6 +10,7 @@ import {
   Calendar,
   Check,
   Clock,
+  Download,
   Gauge,
   Layers,
   Pencil,
@@ -21,6 +23,7 @@ import type { Project } from '@/types/models';
 const router = useRouter();
 const projectStore = useProjectStore();
 const dialogStore = useDialogStore();
+const pwaStore = usePwaStore();
 const { sortedProjects, loading } = storeToRefs(projectStore);
 
 const showNewProjectModal = ref<boolean>(false);
@@ -111,13 +114,23 @@ function formatDate(date: Date): string {
             Grave seu próprio CD de forma caseira
           </p>
         </div>
-        <button
-          class="btn btn-primary gap-2"
-          @click="showNewProjectModal = true"
-        >
-          <Plus class="size-6" />
-          Novo Projeto
-        </button>
+        <div class="flex items-center gap-3">
+          <button
+            v-if="pwaStore.canInstall"
+            class="btn btn-outline gap-2"
+            @click="pwaStore.install()"
+          >
+            <Download class="size-6" />
+            Instalar app
+          </button>
+          <button
+            class="btn btn-primary gap-2"
+            @click="showNewProjectModal = true"
+          >
+            <Plus class="size-6" />
+            Novo Projeto
+          </button>
+        </div>
       </div>
 
       <div v-if="loading" class="flex justify-center py-12.5">

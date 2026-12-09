@@ -4,7 +4,10 @@ import { StudioError } from '@/types/models';
 import type { Track, AudioRegion, StoredTrack } from '@/types/models';
 import { storageService } from '@services/StorageService';
 import { audioEngine } from '@services/AudioEngine';
-import { recordingService } from '@services/RecordingService';
+import {
+  recordingService,
+  SILENCE_PEAK_THRESHOLD,
+} from '@services/RecordingService';
 import { generateTrackColor } from '@mocks/data';
 import { useTransportStore } from '@stores/transportStore';
 
@@ -15,6 +18,7 @@ export const useTrackStore = defineStore('track', () => {
   const activeProjectId = ref<string | null>(null);
   const errorMessage = ref<string>('');
   let recordingStartTime = 0;
+  let isStartingRecording = false;
 
   const sortedTracks = computed(() => {
     return Array.from(tracks.value.values()).sort((a, b) => a.order - b.order);
@@ -225,10 +229,11 @@ export const useTrackStore = defineStore('track', () => {
   }
 
   async function startRecording(id: string) {
-    if (recordingTrackId.value) return;
+    if (recordingTrackId.value || isStartingRecording) return;
 
     const transport = useTransportStore();
     audioEngine.unlock();
+    isStartingRecording = true;
 
     try {
       await recordingService.start();
@@ -238,6 +243,8 @@ export const useTrackStore = defineStore('track', () => {
           ? error.userMessage
           : 'Não foi possível iniciar a gravação.';
       return;
+    } finally {
+      isStartingRecording = false;
     }
 
     recordingStartTime = transport.currentTime;
@@ -254,15 +261,21 @@ export const useTrackStore = defineStore('track', () => {
     if (transport.isPlaying) transport.pause();
 
     try {
-      const blob = await recordingService.stop();
-      if (blob.size === 0) {
+      const result = await recordingService.stop();
+      if (result.blob.size === 0) {
         errorMessage.value =
           'Nenhum áudio foi capturado. Tente gravar de novo.';
         return;
       }
 
-      const buffer = await audioEngine.decode(blob);
-      await setTrackAudio(id, blob, buffer, recordingStartTime);
+      if (result.signalMeasured && result.peak < SILENCE_PEAK_THRESHOLD) {
+        errorMessage.value =
+          'O microfone estava aberto, mas não captou som, e a gravação foi descartada. Confira se o microfone certo está selecionado no Windows e no navegador e se ele não está mudo.';
+        return;
+      }
+
+      const buffer = await audioEngine.decode(result.blob);
+      await setTrackAudio(id, result.blob, buffer, recordingStartTime);
     } catch {
       errorMessage.value = 'Não foi possível salvar a gravação.';
     }

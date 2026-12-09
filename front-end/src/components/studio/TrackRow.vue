@@ -90,9 +90,19 @@
 
       <div
         v-if="isRecording"
-        class="absolute inset-0 flex items-center justify-center text-sm text-error animate-pulse"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-2"
       >
-        ● Gravando
+        <span class="text-sm text-error animate-pulse">● Gravando</span>
+        <progress
+          class="progress progress-error w-48"
+          :value="meterValue"
+          max="100"
+          aria-label="Nível do microfone"
+        ></progress>
+        <span v-if="isSilent" class="text-xs text-warning">
+          Sem sinal do microfone. Verifique se o microfone certo está
+          selecionado e não está mudo.
+        </span>
       </div>
       <div
         v-else-if="!track.audioBuffer"
@@ -107,9 +117,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import Waveform from '@/components/studio/Waveform.vue';
+import { useInputLevel } from '@/composables/useInputLevel';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
 import type { TrackRowProps } from '@/types/components';
+
+const METER_GAIN = 200;
 
 const props = defineProps<TrackRowProps>();
 
@@ -118,6 +131,12 @@ const transport = useTransportStore();
 
 const isRecording = computed(
   () => trackStore.recordingTrackId === props.track.id,
+);
+
+const { level, isSilent } = useInputLevel(isRecording);
+
+const meterValue = computed(() =>
+  Math.min(100, Math.round(level.value * METER_GAIN)),
 );
 
 const isAnotherRecording = computed(

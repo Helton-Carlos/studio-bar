@@ -26,6 +26,10 @@ class AudioEngine {
     return this.context;
   }
 
+  isRunning(): boolean {
+    return this.context?.state === 'running';
+  }
+
   unlock(): AudioContext {
     const context = this.getContext();
     if (context.state === 'suspended') {

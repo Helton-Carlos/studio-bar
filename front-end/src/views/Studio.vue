@@ -67,19 +67,6 @@
     </main>
 
     <OverviewBar />
-
-    <div v-if="errorMessage" class="toast toast-end z-50">
-      <div class="alert alert-error">
-        <span>{{ errorMessage }}</span>
-        <button
-          class="btn btn-ghost btn-xs"
-          aria-label="Fechar aviso"
-          @click="trackStore.clearError()"
-        >
-          <X class="size-4" />
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -87,7 +74,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import { ArrowLeft, AudioLines, Download, Layers, Plus, X } from '@lucide/vue';
+import { ArrowLeft, AudioLines, Download, Layers, Plus } from '@lucide/vue';
 import OverviewBar from '@/components/studio/OverviewBar.vue';
 import TimelineRuler from '@/components/studio/TimelineRuler.vue';
 import TrackRow from '@/components/studio/TrackRow.vue';
@@ -110,7 +97,7 @@ const trackStore = useTrackStore();
 const transport = useTransportStore();
 
 const { currentProject: project } = storeToRefs(projectStore);
-const { sortedTracks, errorMessage } = storeToRefs(trackStore);
+const { sortedTracks } = storeToRefs(trackStore);
 
 const isReady = ref<boolean>(false);
 

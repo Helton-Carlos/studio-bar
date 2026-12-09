@@ -72,7 +72,7 @@
               </button>
               <button
                 class="btn btn-sm btn-error gap-1.5"
-                @click.stop="deleteProject(project.id)"
+                @click.stop="deleteProject(project)"
               >
                 <Trash2 class="size-4" />
                 Excluir
@@ -93,9 +93,12 @@
             v-model="newProjectName"
             type="text"
             class="input w-full"
+            :class="{ 'input-error': nameError }"
             placeholder="Minha Música"
+            @input="nameError = ''"
             @keyup.enter="createNewProject"
           />
+          <p v-if="nameError" class="text-sm text-error">{{ nameError }}</p>
         </fieldset>
 
         <fieldset class="fieldset">
@@ -111,7 +114,7 @@
         </fieldset>
 
         <div class="modal-action">
-          <button class="btn gap-1.5" @click="showNewProjectModal = false">
+          <button class="btn gap-1.5" @click="closeNewProjectModal">
             <X class="size-4" />
             Cancelar
           </button>
@@ -121,7 +124,7 @@
           </button>
         </div>
       </div>
-      <div class="modal-backdrop" @click="showNewProjectModal = false"></div>
+      <div class="modal-backdrop" @click="closeNewProjectModal"></div>
     </div>
   </div>
 </template>
@@ -129,6 +132,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useProjectStore } from '@stores/projectStore';
+import { useDialogStore } from '@stores/dialogStore';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import {
@@ -147,11 +151,13 @@ import type { Project } from '@/types/models';
 
 const router = useRouter();
 const projectStore = useProjectStore();
+const dialogStore = useDialogStore();
 const { sortedProjects, loading } = storeToRefs(projectStore);
 
 const showNewProjectModal = ref<boolean>(false);
 const newProjectName = ref<string>('');
 const newProjectBpm = ref<number>(120);
+const nameError = ref<string>('');
 
 onMounted(async () => {
   await projectStore.loadProjects();
@@ -159,7 +165,7 @@ onMounted(async () => {
 
 async function createNewProject() {
   if (!newProjectName.value.trim()) {
-    alert('Por favor, insira um nome para o projeto');
+    nameError.value = 'Informe um nome para o projeto.';
     return;
   }
 
@@ -177,17 +183,35 @@ function openProject(id: string) {
   router.push({ name: 'studio', params: { id } });
 }
 
-function renameProject(project: Project) {
-  const newName = prompt('Novo nome:', project.name);
-  if (newName && newName.trim()) {
-    projectStore.renameProject(project.id, newName.trim());
+async function renameProject(project: Project) {
+  const newName = await dialogStore.prompt({
+    title: 'Renomear projeto',
+    inputLabel: 'Novo nome',
+    inputValue: project.name,
+    confirmLabel: 'Salvar',
+  });
+
+  if (newName) {
+    await projectStore.renameProject(project.id, newName);
   }
 }
 
-async function deleteProject(id: string) {
-  if (confirm('Tem certeza que deseja excluir este projeto?')) {
-    await projectStore.deleteProject(id);
+async function deleteProject(project: Project) {
+  const shouldDelete = await dialogStore.confirm({
+    title: 'Excluir projeto',
+    message: `Tem certeza que deseja excluir "${project.name}"? As faixas e gravações dele serão apagadas e não podem ser recuperadas.`,
+    tone: 'error',
+    confirmLabel: 'Excluir',
+  });
+
+  if (shouldDelete) {
+    await projectStore.deleteProject(project.id);
   }
+}
+
+function closeNewProjectModal() {
+  showNewProjectModal.value = false;
+  nameError.value = '';
 }
 
 function formatDuration(seconds: number): string {

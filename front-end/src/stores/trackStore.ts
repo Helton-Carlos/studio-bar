@@ -10,15 +10,24 @@ import {
 } from '@services/RecordingService';
 import { generateTrackColor } from '@mocks/data';
 import { useTransportStore } from '@stores/transportStore';
+import { useDialogStore } from '@stores/dialogStore';
 
 export const useTrackStore = defineStore('track', () => {
   const tracks = ref<Map<string, Track>>(new Map());
   const selectedTrackId = ref<string | null>(null);
   const recordingTrackId = ref<string | null>(null);
   const activeProjectId = ref<string | null>(null);
-  const errorMessage = ref<string>('');
   let recordingStartTime = 0;
   let isStartingRecording = false;
+
+  function reportError(message: string) {
+    useDialogStore().alert({
+      title: 'Algo deu errado',
+      message,
+      tone: 'error',
+      confirmLabel: 'Entendi',
+    });
+  }
 
   const sortedTracks = computed(() => {
     return Array.from(tracks.value.values()).sort((a, b) => a.order - b.order);
@@ -66,7 +75,7 @@ export const useTrackStore = defineStore('track', () => {
         sortedTracks.value.map(toStoredTrack),
       );
     } catch {
-      errorMessage.value = 'Não foi possível salvar as faixas do projeto.';
+      reportError('Não foi possível salvar as faixas do projeto.');
     }
   }
 
@@ -82,7 +91,7 @@ export const useTrackStore = defineStore('track', () => {
         track.audioBuffer = markRaw(buffer);
       }
     } catch {
-      errorMessage.value = 'Não foi possível carregar o áudio de uma faixa.';
+      reportError('Não foi possível carregar o áudio de uma faixa.');
     }
   }
 
@@ -238,10 +247,11 @@ export const useTrackStore = defineStore('track', () => {
     try {
       await recordingService.start();
     } catch (error) {
-      errorMessage.value =
+      reportError(
         error instanceof StudioError
           ? error.userMessage
-          : 'Não foi possível iniciar a gravação.';
+          : 'Não foi possível iniciar a gravação.',
+      );
       return;
     } finally {
       isStartingRecording = false;
@@ -263,26 +273,22 @@ export const useTrackStore = defineStore('track', () => {
     try {
       const result = await recordingService.stop();
       if (result.blob.size === 0) {
-        errorMessage.value =
-          'Nenhum áudio foi capturado. Tente gravar de novo.';
+        reportError('Nenhum áudio foi capturado. Tente gravar de novo.');
         return;
       }
 
       if (result.signalMeasured && result.peak < SILENCE_PEAK_THRESHOLD) {
-        errorMessage.value =
-          'O microfone estava aberto, mas não captou som, e a gravação foi descartada. Confira se o microfone certo está selecionado no Windows e no navegador e se ele não está mudo.';
+        reportError(
+          'O microfone estava aberto, mas não captou som, e a gravação foi descartada. Confira se o microfone certo está selecionado no Windows e no navegador e se ele não está mudo.',
+        );
         return;
       }
 
       const buffer = await audioEngine.decode(result.blob);
       await setTrackAudio(id, result.blob, buffer, recordingStartTime);
     } catch {
-      errorMessage.value = 'Não foi possível salvar a gravação.';
+      reportError('Não foi possível salvar a gravação.');
     }
-  }
-
-  function clearError() {
-    errorMessage.value = '';
   }
 
   function addRegion(trackId: string, startTime: number, endTime: number) {
@@ -322,7 +328,6 @@ export const useTrackStore = defineStore('track', () => {
     tracks,
     selectedTrackId,
     recordingTrackId,
-    errorMessage,
     sortedTracks,
     selectedTrack,
     recordingTrack,
@@ -340,7 +345,6 @@ export const useTrackStore = defineStore('track', () => {
     setTrackAudio,
     startRecording,
     stopRecording,
-    clearError,
     addRegion,
     deleteRegion,
     selectTrack,

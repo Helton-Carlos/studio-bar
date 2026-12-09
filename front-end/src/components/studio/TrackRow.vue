@@ -147,6 +147,7 @@ import { computed } from 'vue';
 import { ArrowLeftRight, Circle, Trash2, Volume2 } from '@lucide/vue';
 import Waveform from '@/components/studio/Waveform.vue';
 import { useInputLevel } from '@/composables/useInputLevel';
+import { useDialogStore } from '@stores/dialogStore';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
 import { TRACK_HEADER_WIDTH } from '@/constants/timeline';
@@ -160,6 +161,7 @@ const props = defineProps<TrackRowProps>();
 
 const trackStore = useTrackStore();
 const transport = useTransportStore();
+const dialogStore = useDialogStore();
 
 const isRecording = computed(
   () => trackStore.recordingTrackId === props.track.id,
@@ -214,12 +216,14 @@ async function toggleRecord() {
     return;
   }
 
-  const hasAudio = props.track.audioBuffer !== null;
-  if (
-    hasAudio &&
-    !confirm('Esta faixa já tem áudio. Substituir pela nova gravação?')
-  ) {
-    return;
+  if (props.track.audioBuffer !== null) {
+    const shouldReplace = await dialogStore.confirm({
+      title: 'Substituir gravação',
+      message: `A faixa "${props.track.name}" já tem áudio. Substituir pela nova gravação?`,
+      tone: 'warning',
+      confirmLabel: 'Substituir',
+    });
+    if (!shouldReplace) return;
   }
 
   await trackStore.startRecording(props.track.id);

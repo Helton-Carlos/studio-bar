@@ -103,8 +103,10 @@
 import { ref, onMounted } from 'vue';
 import { useProjectStore } from '@stores/projectStore';
 import { storeToRefs } from 'pinia';
+import { useRouter } from 'vue-router';
 import type { Project } from '@/types/models';
 
+const router = useRouter();
 const projectStore = useProjectStore();
 const { sortedProjects, loading } = storeToRefs(projectStore);
 
@@ -122,14 +124,18 @@ async function createNewProject() {
     return;
   }
 
-  await projectStore.createProject(newProjectName.value, newProjectBpm.value);
+  const project = await projectStore.createProject(
+    newProjectName.value.trim(),
+    newProjectBpm.value,
+  );
   showNewProjectModal.value = false;
   newProjectName.value = '';
   newProjectBpm.value = 120;
+  openProject(project.id);
 }
 
-async function openProject(id: string) {
-  await projectStore.openProject(id);
+function openProject(id: string) {
+  router.push({ name: 'studio', params: { id } });
 }
 
 function renameProject(project: Project) {

@@ -1,22 +1,24 @@
-﻿import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import '@/style.css'
-import App from '@/App.vue'
+﻿import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import '@/style.css';
+import App from '@/App.vue';
+import { router } from '@/router';
 
 async function enableMocking() {
   if (import.meta.env.MODE !== 'development') {
-    return
+    return;
   }
 
-  const { worker } = await import('@mocks/browser')
+  const { worker } = await import('@mocks/browser');
 
-  return worker.start()
+  return worker.start();
 }
 
 enableMocking().then(() => {
-  const app = createApp(App)
-  const pinia = createPinia()
+  const app = createApp(App);
+  const pinia = createPinia();
 
-  app.use(pinia)
-  app.mount('#app')
-})
+  app.use(pinia);
+  app.use(router);
+  app.mount('#app');
+});

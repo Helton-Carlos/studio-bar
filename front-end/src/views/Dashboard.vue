@@ -164,7 +164,7 @@ async function deleteProject(id: string) {
 function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
-  return +"${mins}:"+
+  return `+"${mins}:"+`
 }
 
 function formatDate(date: Date): string {

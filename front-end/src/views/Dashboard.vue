@@ -1,9 +1,9 @@
 ﻿<template>
-  <div class="min-h-screen bg-base-100 p-8">
+  <div class="min-h-screen bg-base-100 p-8.5">
     <div class="max-w-7xl mx-auto">
-      <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center justify-between mb-8.5">
         <div>
-          <h1 class="mb-2 flex items-center gap-3 text-4xl font-bold">
+          <h1 class="mb-2.5 flex items-center gap-3 text-4xl font-bold">
             <AudioLines class="size-9 text-primary" />
             Studio de Gravação
           </h1>
@@ -20,12 +20,12 @@
         </button>
       </div>
 
-      <div v-if="loading" class="flex justify-center py-12">
+      <div v-if="loading" class="flex justify-center py-12.5">
         <span class="loading loading-spinner loading-lg text-primary"></span>
       </div>
 
-      <div v-else-if="sortedProjects.length === 0" class="text-center py-12">
-        <p class="text-base-content/60 mb-4">Nenhum projeto encontrado</p>
+      <div v-else-if="sortedProjects.length === 0" class="text-center py-12.5">
+        <p class="text-base-content/60 mb-4.5">Nenhum projeto encontrado</p>
         <button
           class="btn btn-outline gap-2"
           @click="showNewProjectModal = true"
@@ -44,7 +44,7 @@
         >
           <div class="card-body">
             <h3 class="card-title">{{ project.name }}</h3>
-            <ul class="space-y-1.5 text-sm text-base-content/60">
+            <ul class="space-y-2 text-sm text-base-content/60">
               <li class="flex items-center gap-2">
                 <Gauge class="size-4" />
                 BPM: {{ project.bpm }}
@@ -62,7 +62,7 @@
                 Atualizado: {{ formatDate(project.updatedAt) }}
               </li>
             </ul>
-            <div class="card-actions justify-end mt-2">
+            <div class="card-actions justify-end mt-2.5">
               <button
                 class="btn btn-sm btn-ghost gap-1.5"
                 @click.stop="renameProject(project)"
@@ -85,7 +85,7 @@
 
     <div v-if="showNewProjectModal" class="modal modal-open">
       <div class="modal-box">
-        <h2 class="text-2xl font-bold mb-4">Novo Projeto</h2>
+        <h2 class="text-2xl font-bold mb-4.5">Novo Projeto</h2>
 
         <fieldset class="fieldset">
           <legend class="fieldset-legend">Nome do Projeto</legend>

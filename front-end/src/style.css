@@ -43,9 +43,83 @@
   --noise: 0;
 }
 
+@theme {
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.375rem;
+}
+
+.btn,
+.btn-md {
+  --fontsize: 1rem;
+  --btn-p: 1.125rem;
+}
+
+.btn-xs {
+  --fontsize: 0.8125rem;
+  --btn-p: 0.625rem;
+}
+
+.btn-sm {
+  --fontsize: 0.875rem;
+  --btn-p: 0.875rem;
+}
+
+.input {
+  --font-size-min: 1rem;
+  padding-inline: 0.875rem;
+  padding-block: 0.375rem;
+}
+
+.input-md {
+  --font-size-min: 1rem;
+}
+
+.input-sm {
+  --font-size-min: 0.875rem;
+}
+
+.input-xs {
+  --font-size-min: 0.8125rem;
+}
+
+.card-body {
+  --card-p: 1.625rem;
+  --card-fs: 1rem;
+}
+
+.card-title {
+  --cardtitle-fs: 1.25rem;
+}
+
+.modal-box {
+  padding: 1.625rem;
+}
+
+.fieldset {
+  font-size: 0.875rem;
+  padding-block: 0.375rem;
+}
+
+.fieldset-legend {
+  padding-block: 0.625rem;
+}
+
+.alert {
+  font-size: 1rem;
+  padding-block: 0.875rem;
+  padding-inline: 1.125rem;
+}
+
 body {
   margin: 0;
   font-family: Inter, sans-serif;
+  font-size: 1.125rem;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

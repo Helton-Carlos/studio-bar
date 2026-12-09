@@ -2,12 +2,12 @@
   <div class="sticky top-0 z-10 border-b border-base-300 bg-base-200">
     <div class="flex border-b border-base-300">
       <div
-        class="shrink-0 border-r border-base-300 px-2 py-0.5 text-xs text-base-content/60"
+        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
         :style="{ width: TRACK_HEADER_WIDTH }"
       >
         Timecode
       </div>
-      <div class="relative h-5 flex-1 cursor-pointer" @click="seekFromRuler">
+      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
         <div
           v-for="mark in timeMarks"
           :key="mark.key"
@@ -19,7 +19,7 @@
           "
           :style="{ left: `${mark.percent}%` }"
         >
-          <span v-if="mark.label" class="pl-1 text-xs text-base-content/70">
+          <span v-if="mark.label" class="pl-1.5 text-xs text-base-content/70">
             {{ mark.label }}
           </span>
         </div>
@@ -28,19 +28,19 @@
 
     <div class="flex">
       <div
-        class="shrink-0 border-r border-base-300 px-2 py-0.5 text-xs text-base-content/60"
+        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
         :style="{ width: TRACK_HEADER_WIDTH }"
       >
         Compassos
       </div>
-      <div class="relative h-5 flex-1 cursor-pointer" @click="seekFromRuler">
+      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
         <div
           v-for="mark in barMarks"
           :key="mark.key"
           class="pointer-events-none absolute bottom-0 h-full border-l border-primary/60"
           :style="{ left: `${mark.percent}%` }"
         >
-          <span class="pl-1 text-xs text-primary">{{ mark.label }}</span>
+          <span class="pl-1.5 text-xs text-primary">{{ mark.label }}</span>
         </div>
       </div>
     </div>

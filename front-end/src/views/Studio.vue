@@ -8,10 +8,10 @@
 
   <div v-else class="flex h-screen flex-col bg-base-100">
     <header
-      class="flex h-12 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3"
+      class="flex h-12 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3.5"
     >
       <button
-        class="btn btn-ghost btn-sm gap-2 pl-2"
+        class="btn btn-ghost btn-sm gap-2 pl-2.5"
         aria-label="Voltar para os projetos"
         @click="goToDashboard"
       >
@@ -33,7 +33,7 @@
     <TransportBar />
 
     <div
-      class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-3 text-xs"
+      class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-3.5 text-xs"
     >
       <button
         class="btn btn-neutral btn-xs gap-1"

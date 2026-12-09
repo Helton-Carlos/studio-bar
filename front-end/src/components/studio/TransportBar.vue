@@ -1,9 +1,9 @@
 <template>
   <div
-    class="flex flex-wrap items-center gap-3 border-b border-base-300 bg-base-200 px-3 py-2"
+    class="flex flex-wrap items-center gap-3 border-b border-base-300 bg-base-200 px-3.5 py-2.5"
   >
     <div
-      class="flex w-32 items-center gap-2 rounded border border-base-300 bg-base-100 px-2 py-1.5 text-xs"
+      class="flex w-40 items-center gap-2 rounded border border-base-300 bg-base-100 px-2.5 py-2 text-xs"
     >
       <span class="size-2 rounded-full" :class="status.dot"></span>
       <span>{{ status.label }}</span>
@@ -36,7 +36,7 @@
     </div>
 
     <div
-      class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
+      class="rounded border border-base-300 bg-base-300 px-3.5 py-1.5 shadow-inner"
     >
       <div
         class="flex items-center gap-1 text-xs uppercase leading-none text-base-content/40"
@@ -53,7 +53,7 @@
     </div>
 
     <div
-      class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
+      class="rounded border border-base-300 bg-base-300 px-3.5 py-1.5 shadow-inner"
     >
       <div
         class="flex items-center gap-1 text-xs uppercase leading-none text-base-content/40"
@@ -67,7 +67,7 @@
     </div>
 
     <div
-      class="flex items-center gap-2 rounded border border-base-300 bg-base-100 px-2 py-1 text-xs"
+      class="flex items-center gap-2 rounded border border-base-300 bg-base-100 px-2.5 py-1.5 text-xs"
     >
       <Gauge class="size-4 text-base-content/50" />
       <span class="text-base-content/50">BPM</span>

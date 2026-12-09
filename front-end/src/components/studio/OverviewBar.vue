@@ -1,5 +1,5 @@
 <template>
-  <div class="shrink-0 border-t border-base-300 bg-base-200 p-1.5">
+  <div class="shrink-0 border-t border-base-300 bg-base-200 p-2">
     <div
       class="relative h-12 cursor-pointer overflow-hidden rounded border border-base-300 bg-base-100"
       aria-label="Resumo do projeto"

@@ -9,7 +9,7 @@
         :style="{ backgroundColor: track.color }"
       ></div>
 
-      <div class="min-w-0 flex-1 space-y-1 p-1.5">
+      <div class="min-w-0 flex-1 space-y-1.5 p-2">
         <div class="flex items-center gap-1">
           <input
             type="text"
@@ -19,7 +19,7 @@
             @change="renameTrack"
           />
           <button
-            class="btn btn-ghost btn-xs px-1 text-base-content/50 hover:text-error"
+            class="btn btn-ghost btn-xs px-1.5 text-base-content/50 hover:text-error"
             aria-label="Excluir faixa"
             @click="trackStore.deleteTrack(track.id)"
           >
@@ -93,7 +93,7 @@
       </div>
     </div>
 
-    <div class="relative h-20 flex-1 bg-base-100">
+    <div class="relative min-h-20 flex-1 bg-base-100">
       <div
         class="absolute inset-0"
         :style="{ backgroundColor: laneTint }"
@@ -110,7 +110,7 @@
         }"
       >
         <span
-          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1 text-xs text-white"
+          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1.5 text-xs text-white"
         >
           {{ track.name }}
         </span>

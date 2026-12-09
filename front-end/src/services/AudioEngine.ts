@@ -1,6 +1,7 @@
 import type { Track } from '@/types/models';
-import type { PlayingTrack, TrackMix } from '@/types/audio';
+import type { PlayingTrack } from '@/types/audio';
 import { BEATS_PER_BAR } from '@/constants/timeline';
+import { getTrackMix } from '@/utils/mix';
 import { createEffectChain } from '@services/EffectsEngine';
 
 const SCHEDULER_INTERVAL_MS = 25;
@@ -44,14 +45,6 @@ class AudioEngine {
     return this.getContext().decodeAudioData(data);
   }
 
-  private mixValues(track: Track, hasSolo: boolean): TrackMix {
-    const isAudible = !track.mute && (!hasSolo || track.solo);
-    return {
-      gain: isAudible ? track.volume / 100 : 0,
-      pan: track.pan / 100,
-    };
-  }
-
   playTracks(tracks: Track[], offsetSeconds: number) {
     const context = this.unlock();
     this.stopTracks();
@@ -69,7 +62,7 @@ class AudioEngine {
       const gain = context.createGain();
       const panner = context.createStereoPanner();
 
-      const mix = this.mixValues(track, hasSolo);
+      const mix = getTrackMix(track, hasSolo);
       gain.gain.value = mix.gain;
       panner.pan.value = mix.pan;
 
@@ -104,7 +97,7 @@ class AudioEngine {
       const playingTrack = this.playing.get(track.id);
       if (!playingTrack) continue;
 
-      const mix = this.mixValues(track, hasSolo);
+      const mix = getTrackMix(track, hasSolo);
       playingTrack.gain.gain.setTargetAtTime(
         mix.gain,
         context.currentTime,

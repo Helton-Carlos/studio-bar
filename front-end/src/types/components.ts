@@ -24,6 +24,12 @@ export interface TrackRowProps {
   track: Track;
 }
 
+export interface ExportModalProps {
+  open: boolean;
+  projectName: string;
+  tracks: Track[];
+}
+
 export interface WaveformProps {
   buffer: AudioBuffer;
   color: string;

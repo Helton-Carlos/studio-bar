@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { ArrowLeft, AudioLines, Download, Layers, Plus } from '@lucide/vue';
+import ExportModal from '@/components/studio/ExportModal.vue';
 import OverviewBar from '@/components/studio/OverviewBar.vue';
 import TimelineRuler from '@/components/studio/TimelineRuler.vue';
 import TrackInspector from '@/components/studio/TrackInspector.vue';
@@ -29,11 +30,18 @@ const { currentProject: project } = storeToRefs(projectStore);
 const { sortedTracks } = storeToRefs(trackStore);
 
 const isReady = ref<boolean>(false);
+const showExportModal = ref<boolean>(false);
 
 useTransportClock();
 useAudioPlayback();
 
 const canAddTrack = computed(() => sortedTracks.value.length < MAX_TRACKS);
+
+const canExport = computed(
+  () =>
+    sortedTracks.value.some((track) => track.audioBuffer) &&
+    trackStore.recordingTrackId === null,
+);
 
 const playheadLeft = computed(
   () =>
@@ -105,7 +113,12 @@ async function addTrack() {
         {{ project.name }}
       </h1>
       <span class="flex-1"></span>
-      <button class="btn btn-primary btn-sm gap-2" disabled>
+      <button
+        class="btn btn-primary btn-sm gap-2"
+        :disabled="!canExport"
+        :title="canExport ? '' : 'Grave ao menos uma faixa para exportar'"
+        @click="showExportModal = true"
+      >
         <Download class="size-5" />
         Exportar
       </button>
@@ -152,5 +165,12 @@ async function addTrack() {
     </div>
 
     <OverviewBar />
+
+    <ExportModal
+      :open="showExportModal"
+      :project-name="project.name"
+      :tracks="sortedTracks"
+      @close="showExportModal = false"
+    />
   </div>
 </template>

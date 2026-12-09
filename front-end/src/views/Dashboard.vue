@@ -1,27 +1,25 @@
 ﻿<template>
-  <div class="min-h-screen bg-background p-8">
+  <div class="min-h-screen bg-base-100 p-8">
     <div class="max-w-7xl mx-auto">
       <div class="flex items-center justify-between mb-8">
         <div>
-          <h1 class="text-4xl font-bold text-text-primary mb-2">
-            🎵 Studio de Gravação
-          </h1>
-          <p class="text-text-secondary">
+          <h1 class="text-4xl font-bold mb-2">🎵 Studio de Gravação</h1>
+          <p class="text-base-content/60">
             Grave seu próprio CD de forma caseira
           </p>
         </div>
-        <button @click="showNewProjectModal = true" class="btn-primary">
+        <button class="btn btn-primary" @click="showNewProjectModal = true">
           + Novo Projeto
         </button>
       </div>
 
-      <div v-if="loading" class="text-center py-12">
-        <div class="text-text-secondary">Carregando projetos...</div>
+      <div v-if="loading" class="flex justify-center py-12">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
       </div>
 
       <div v-else-if="sortedProjects.length === 0" class="text-center py-12">
-        <div class="text-text-secondary mb-4">Nenhum projeto encontrado</div>
-        <button @click="showNewProjectModal = true" class="btn-secondary">
+        <p class="text-base-content/60 mb-4">Nenhum projeto encontrado</p>
+        <button class="btn btn-outline" @click="showNewProjectModal = true">
           Criar seu primeiro projeto
         </button>
       </div>
@@ -30,81 +28,73 @@
         <div
           v-for="project in sortedProjects"
           :key="project.id"
-          class="card hover:bg-surface-elevated transition-colors cursor-pointer"
+          class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
           @click="openProject(project.id)"
         >
-          <h3 class="text-xl font-semibold text-text-primary mb-2">
-            {{ project.name }}
-          </h3>
-          <div class="text-sm text-text-secondary space-y-1">
-            <p>BPM: {{ project.bpm }}</p>
-            <p>Faixas: {{ project.trackIds.length }}</p>
-            <p>Duração: {{ formatDuration(project.duration) }}</p>
-            <p>Atualizado: {{ formatDate(project.updatedAt) }}</p>
-          </div>
-
-          <div class="flex gap-2 mt-4">
-            <button
-              @click.stop="renameProject(project)"
-              class="btn-secondary text-sm"
-            >
-              Renomear
-            </button>
-            <button
-              @click.stop="deleteProject(project.id)"
-              class="btn-danger text-sm"
-            >
-              Excluir
-            </button>
+          <div class="card-body">
+            <h3 class="card-title">{{ project.name }}</h3>
+            <div class="text-sm text-base-content/60 space-y-1">
+              <p>BPM: {{ project.bpm }}</p>
+              <p>Faixas: {{ project.trackIds.length }}</p>
+              <p>Duração: {{ formatDuration(project.duration) }}</p>
+              <p>Atualizado: {{ formatDate(project.updatedAt) }}</p>
+            </div>
+            <div class="card-actions justify-end mt-2">
+              <button
+                class="btn btn-sm btn-ghost"
+                @click.stop="renameProject(project)"
+              >
+                Renomear
+              </button>
+              <button
+                class="btn btn-sm btn-error"
+                @click.stop="deleteProject(project.id)"
+              >
+                Excluir
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div
-      v-if="showNewProjectModal"
-      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-      @click.self="showNewProjectModal = false"
-    >
-      <div class="card max-w-md w-full mx-4">
-        <h2 class="text-2xl font-bold text-text-primary mb-4">Novo Projeto</h2>
+    <div v-if="showNewProjectModal" class="modal modal-open">
+      <div class="modal-box">
+        <h2 class="text-2xl font-bold mb-4">Novo Projeto</h2>
 
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-text-secondary mb-2">
-              Nome do Projeto
-            </label>
-            <input
-              v-model="newProjectName"
-              type="text"
-              class="input-field w-full"
-              placeholder="Minha Música"
-              @keyup.enter="createNewProject"
-            />
-          </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Nome do Projeto</legend>
+          <input
+            v-model="newProjectName"
+            type="text"
+            class="input w-full"
+            placeholder="Minha Música"
+            @keyup.enter="createNewProject"
+          />
+        </fieldset>
 
-          <div>
-            <label class="block text-sm font-medium text-text-secondary mb-2">
-              BPM (Batidas por Minuto)
-            </label>
-            <input
-              v-model.number="newProjectBpm"
-              type="number"
-              min="60"
-              max="240"
-              class="input-field w-full"
-              placeholder="120"
-            />
-          </div>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">BPM (Batidas por Minuto)</legend>
+          <input
+            v-model.number="newProjectBpm"
+            type="number"
+            min="60"
+            max="240"
+            class="input w-full"
+            placeholder="120"
+          />
+        </fieldset>
 
-          <div class="flex gap-2 justify-end">
-            <button @click="showNewProjectModal = false" class="btn-secondary">
-              Cancelar
-            </button>
-            <button @click="createNewProject" class="btn-primary">Criar</button>
-          </div>
+        <div class="modal-action">
+          <button class="btn" @click="showNewProjectModal = false">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" @click="createNewProject">
+            Criar
+          </button>
         </div>
       </div>
+      <div class="modal-backdrop" @click="showNewProjectModal = false"></div>
     </div>
   </div>
 </template>

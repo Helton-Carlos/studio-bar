@@ -9,6 +9,7 @@ export const useTransportStore = defineStore('transport', () => {
   const metronomeEnabled = ref<boolean>(false);
   const metronomeVolume = ref<number>(70);
   const bpm = ref<number>(120);
+  const seekCount = ref<number>(0);
 
   const isRecording = computed(() => false);
 
@@ -50,6 +51,7 @@ export const useTransportStore = defineStore('transport', () => {
 
   function seek(time: number) {
     currentTime.value = Math.max(0, Math.min(duration.value, time));
+    seekCount.value += 1;
   }
 
   function updateCurrentTime(time: number) {
@@ -90,6 +92,7 @@ export const useTransportStore = defineStore('transport', () => {
     metronomeEnabled,
     metronomeVolume,
     bpm,
+    seekCount,
     isRecording,
     currentTimeFormatted,
     durationFormatted,

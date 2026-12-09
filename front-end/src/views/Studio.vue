@@ -20,13 +20,18 @@
 
     <main class="flex-1 overflow-auto">
       <div class="relative min-w-[900px]">
-        <div class="sticky top-0 z-10 flex border-b border-base-300 bg-base-200">
+        <div
+          class="sticky top-0 z-10 flex border-b border-base-300 bg-base-200"
+        >
           <div
             class="w-72 shrink-0 border-r border-base-300 px-3 py-2 text-xs text-base-content/60"
           >
             Faixas ({{ sortedTracks.length }}/{{ MAX_TRACKS }})
           </div>
-          <div class="relative flex-1 h-8 cursor-pointer" @click="seekFromRuler">
+          <div
+            class="relative flex-1 h-8 cursor-pointer"
+            @click="seekFromRuler"
+          >
             <div
               v-for="tick in ticks"
               :key="tick.time"
@@ -60,6 +65,15 @@
         ></div>
       </div>
     </main>
+
+    <div v-if="errorMessage" class="toast toast-end z-50">
+      <div class="alert alert-error">
+        <span>{{ errorMessage }}</span>
+        <button class="btn btn-ghost btn-xs" @click="trackStore.clearError()">
+          ✕
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -70,6 +84,7 @@ import { storeToRefs } from 'pinia';
 import TrackRow from '@/components/studio/TrackRow.vue';
 import TransportBar from '@/components/studio/TransportBar.vue';
 import { useTransportClock } from '@/composables/useTransportClock';
+import { useAudioPlayback } from '@/composables/useAudioPlayback';
 import { useProjectStore } from '@stores/projectStore';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
@@ -86,11 +101,12 @@ const trackStore = useTrackStore();
 const transport = useTransportStore();
 
 const { currentProject: project } = storeToRefs(projectStore);
-const { sortedTracks } = storeToRefs(trackStore);
+const { sortedTracks, errorMessage } = storeToRefs(trackStore);
 
 const isReady = ref<boolean>(false);
 
 useTransportClock();
+useAudioPlayback();
 
 const canAddTrack = computed(() => sortedTracks.value.length < MAX_TRACKS);
 
@@ -116,7 +132,7 @@ const playheadLeft = computed(
 watch(
   () => transport.isPlaying,
   (isPlaying) => {
-    if (!isPlaying) trackStore.setRecordingTrack(null);
+    if (!isPlaying) trackStore.stopRecording();
   },
 );
 
@@ -133,14 +149,13 @@ onMounted(async () => {
   transport.reset();
   transport.setDuration(TIMELINE_DURATION_SECONDS);
   transport.setBPM(openedProject.bpm);
-  trackStore.clearTracks();
-  await trackStore.addTrack(openedProject.id);
+  await trackStore.loadTracks(openedProject.id);
   isReady.value = true;
 });
 
 onBeforeUnmount(() => {
+  trackStore.stopRecording();
   transport.stop();
-  trackStore.setRecordingTrack(null);
 });
 
 function goToDashboard() {

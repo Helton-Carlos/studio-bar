@@ -59,6 +59,7 @@ export const useProjectStore = defineStore('project', () => {
   }
 
   async function deleteProject(id: string) {
+    await storageService.deleteProjectTracks(id);
     await storageService.deleteProjectMetadata(id);
     projects.value = projects.value.filter((p) => p.id !== id);
 

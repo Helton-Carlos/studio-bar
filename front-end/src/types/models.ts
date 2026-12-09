@@ -1,5 +1,4 @@
-﻿// Project Model
-export interface Project {
+﻿export interface Project {
   id: string;
   name: string;
   bpm: number;
@@ -8,7 +7,7 @@ export interface Project {
   duration: number;
   trackIds: string[];
 }
-// Track Model
+
 export interface Track {
   id: string;
   projectId: string;
@@ -16,6 +15,7 @@ export interface Track {
   color: string;
   audioBlob: Blob | null;
   audioBuffer: AudioBuffer | null;
+  startTime: number;
   volume: number;
   pan: number;
   mute: boolean;
@@ -23,13 +23,16 @@ export interface Track {
   order: number;
   regions: AudioRegion[];
 }
+
+export type StoredTrack = Omit<Track, 'audioBlob' | 'audioBuffer'>;
+
 export interface AudioRegion {
   id: string;
   startTime: number;
   endTime: number;
   deleted: boolean;
 }
-// Transport State Model
+
 export interface TransportState {
   isPlaying: boolean;
   isPaused: boolean;
@@ -39,7 +42,7 @@ export interface TransportState {
   metronomeEnabled: boolean;
   metronomeVolume: number;
 }
-// Error Types
+
 export const ErrorType = {
   MICROPHONE_ACCESS_DENIED: 'MICROPHONE_ACCESS_DENIED',
   AUDIO_CONTEXT_FAILED: 'AUDIO_CONTEXT_FAILED',
@@ -48,10 +51,13 @@ export const ErrorType = {
   TRACK_LOAD_FAILED: 'TRACK_LOAD_FAILED',
   INVALID_PROJECT: 'INVALID_PROJECT',
 } as const;
+
 export type ErrorType = (typeof ErrorType)[keyof typeof ErrorType];
+
 export class StudioError extends Error {
   type: ErrorType;
   userMessage: string;
+
   constructor(type: ErrorType, message: string, userMessage: string) {
     super(message);
     this.name = 'StudioError';
@@ -59,7 +65,7 @@ export class StudioError extends Error {
     this.userMessage = userMessage;
   }
 }
-// Component Props Interfaces
+
 export interface TrackProps {
   id: string;
   name: string;
@@ -70,6 +76,7 @@ export interface TrackProps {
   solo: boolean;
   color: string;
 }
+
 export interface ChannelStripProps {
   trackId: string;
   volume: number;
@@ -78,6 +85,7 @@ export interface ChannelStripProps {
   solo: boolean;
   level: number;
 }
+
 export interface WaveformProps {
   audioBuffer: AudioBuffer;
   currentTime: number;

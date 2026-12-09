@@ -1,6 +1,8 @@
 <template>
   <div class="flex border-b border-base-300">
-    <div class="w-72 shrink-0 bg-base-200 border-r border-base-300 p-3 space-y-2">
+    <div
+      class="w-72 shrink-0 bg-base-200 border-r border-base-300 p-3 space-y-2"
+    >
       <div class="flex items-center gap-2">
         <span
           class="size-3 rounded-full shrink-0"
@@ -26,6 +28,7 @@
         <button
           class="btn btn-xs"
           :class="isRecording ? 'btn-error' : 'btn-outline btn-error'"
+          :disabled="isAnotherRecording"
           @click="toggleRecord"
         >
           ● REC
@@ -74,24 +77,36 @@
     </div>
 
     <div
-      class="relative flex-1 h-28 flex items-center justify-center bg-base-100"
+      class="relative flex-1 h-28 bg-base-100"
       :class="{ 'bg-error/10': isRecording }"
     >
-      <span
+      <div
+        v-if="track.audioBuffer"
+        class="absolute inset-y-2 overflow-hidden rounded border border-base-300 bg-base-200"
+        :style="clipStyle"
+      >
+        <Waveform :buffer="track.audioBuffer" :color="track.color" />
+      </div>
+
+      <div
         v-if="isRecording"
-        class="flex items-center gap-2 text-error text-sm animate-pulse"
+        class="absolute inset-0 flex items-center justify-center text-sm text-error animate-pulse"
       >
         ● Gravando
-      </span>
-      <span v-else class="text-sm text-base-content/30">
+      </div>
+      <div
+        v-else-if="!track.audioBuffer"
+        class="absolute inset-0 flex items-center justify-center text-sm text-base-content/30"
+      >
         Faixa vazia. Clique em REC para gravar.
-      </span>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import Waveform from '@/components/studio/Waveform.vue';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
 import type { Track } from '@/types/models';
@@ -103,12 +118,30 @@ const props = defineProps<{
 const trackStore = useTrackStore();
 const transport = useTransportStore();
 
-const isRecording = computed(() => trackStore.recordingTrackId === props.track.id);
+const isRecording = computed(
+  () => trackStore.recordingTrackId === props.track.id,
+);
+
+const isAnotherRecording = computed(
+  () => trackStore.recordingTrackId !== null && !isRecording.value,
+);
 
 const panLabel = computed(() => {
   if (props.track.pan === 0) return 'C';
   const side = props.track.pan < 0 ? 'L' : 'R';
   return `${side}${Math.abs(props.track.pan)}`;
+});
+
+const clipStyle = computed(() => {
+  const buffer = props.track.audioBuffer;
+  if (!buffer || transport.duration === 0) return {};
+
+  const left = (props.track.startTime / transport.duration) * 100;
+  const width = (buffer.duration / transport.duration) * 100;
+  return {
+    left: `${left}%`,
+    width: `${Math.min(width, 100 - left)}%`,
+  };
 });
 
 function renameTrack(event: Event) {
@@ -131,13 +164,20 @@ function changePan(event: Event) {
   trackStore.updateTrackPan(props.track.id, Number(input.value));
 }
 
-function toggleRecord() {
+async function toggleRecord() {
   if (isRecording.value) {
-    trackStore.setRecordingTrack(null);
-    transport.pause();
+    await trackStore.stopRecording();
     return;
   }
-  trackStore.setRecordingTrack(props.track.id);
-  transport.play();
+
+  const hasAudio = props.track.audioBuffer !== null;
+  if (
+    hasAudio &&
+    !confirm('Esta faixa já tem áudio. Substituir pela nova gravação?')
+  ) {
+    return;
+  }
+
+  await trackStore.startRecording(props.track.id);
 }
 </script>

@@ -36,6 +36,7 @@ export const trackHandlers = [
       color: body.color || generateTrackColor(),
       audioBlob: null,
       audioBuffer: null,
+      startTime: 0,
       volume: 80,
       pan: 0,
       mute: false,

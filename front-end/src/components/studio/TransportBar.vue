@@ -42,7 +42,7 @@
           type="checkbox"
           class="toggle toggle-sm toggle-primary"
           :checked="transport.metronomeEnabled"
-          @change="transport.toggleMetronome()"
+          @change="toggleMetronome"
         />
         <span class="text-sm">Metrônomo</span>
       </label>
@@ -61,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { audioEngine } from '@services/AudioEngine';
 import { useTransportStore } from '@stores/transportStore';
 
 const transport = useTransportStore();
@@ -70,7 +71,15 @@ function togglePlay() {
     transport.pause();
     return;
   }
+  audioEngine.unlock();
   transport.play();
+}
+
+function toggleMetronome() {
+  transport.toggleMetronome();
+  if (transport.metronomeEnabled) {
+    audioEngine.previewClick(transport.metronomeVolume);
+  }
 }
 
 function stop() {

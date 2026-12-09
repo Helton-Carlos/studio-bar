@@ -1,13 +1,20 @@
 ﻿import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import type { Track, AudioRegion } from '@/types/models';
+import { ref, computed, markRaw } from 'vue';
+import { StudioError } from '@/types/models';
+import type { Track, AudioRegion, StoredTrack } from '@/types/models';
 import { storageService } from '@services/StorageService';
+import { audioEngine } from '@services/AudioEngine';
+import { recordingService } from '@services/RecordingService';
 import { generateTrackColor } from '@mocks/data';
+import { useTransportStore } from '@stores/transportStore';
 
 export const useTrackStore = defineStore('track', () => {
   const tracks = ref<Map<string, Track>>(new Map());
   const selectedTrackId = ref<string | null>(null);
   const recordingTrackId = ref<string | null>(null);
+  const activeProjectId = ref<string | null>(null);
+  const errorMessage = ref<string>('');
+  let recordingStartTime = 0;
 
   const sortedTracks = computed(() => {
     return Array.from(tracks.value.values()).sort((a, b) => a.order - b.order);
@@ -31,6 +38,70 @@ export const useTrackStore = defineStore('track', () => {
 
   const hasSoloTracks = computed(() => soloTracks.value.length > 0);
 
+  function toStoredTrack(track: Track): StoredTrack {
+    return {
+      id: track.id,
+      projectId: track.projectId,
+      name: track.name,
+      color: track.color,
+      startTime: track.startTime,
+      volume: track.volume,
+      pan: track.pan,
+      mute: track.mute,
+      solo: track.solo,
+      order: track.order,
+      regions: track.regions.map((region) => ({ ...region })),
+    };
+  }
+
+  async function persistTracks() {
+    if (!activeProjectId.value) return;
+    try {
+      await storageService.saveProjectTracks(
+        activeProjectId.value,
+        sortedTracks.value.map(toStoredTrack),
+      );
+    } catch {
+      errorMessage.value = 'Não foi possível salvar as faixas do projeto.';
+    }
+  }
+
+  async function restoreTrackAudio(id: string) {
+    try {
+      const blob = await storageService.loadTrackAudio(id);
+      if (!blob) return;
+
+      const buffer = await audioEngine.decode(blob);
+      const track = tracks.value.get(id);
+      if (track) {
+        track.audioBlob = markRaw(blob);
+        track.audioBuffer = markRaw(buffer);
+      }
+    } catch {
+      errorMessage.value = 'Não foi possível carregar o áudio de uma faixa.';
+    }
+  }
+
+  async function loadTracks(projectId: string) {
+    clearTracks();
+    activeProjectId.value = projectId;
+
+    const stored = await storageService.loadProjectTracks(projectId);
+    if (stored.length === 0) {
+      await addTrack(projectId);
+      return;
+    }
+
+    for (const item of stored) {
+      tracks.value.set(item.id, {
+        ...item,
+        audioBlob: null,
+        audioBuffer: null,
+      });
+    }
+    await Promise.all(stored.map((item) => restoreTrackAudio(item.id)));
+  }
+
   async function addTrack(projectId: string, name?: string): Promise<Track> {
     const newTrack: Track = {
       id: `track-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
@@ -39,6 +110,7 @@ export const useTrackStore = defineStore('track', () => {
       color: generateTrackColor(),
       audioBlob: null,
       audioBuffer: null,
+      startTime: 0,
       volume: 80,
       pan: 0,
       mute: false,
@@ -48,21 +120,23 @@ export const useTrackStore = defineStore('track', () => {
     };
 
     tracks.value.set(newTrack.id, newTrack);
+    await persistTracks();
     return newTrack;
   }
 
   async function deleteTrack(id: string) {
-    const track = tracks.value.get(id);
-    if (track) {
+    if (recordingTrackId.value === id) {
+      await stopRecording();
+    }
+
+    if (tracks.value.has(id)) {
       await storageService.deleteTrackAudio(id);
       tracks.value.delete(id);
 
       if (selectedTrackId.value === id) {
         selectedTrackId.value = null;
       }
-      if (recordingTrackId.value === id) {
-        recordingTrackId.value = null;
-      }
+      await persistTracks();
     }
   }
 
@@ -70,6 +144,7 @@ export const useTrackStore = defineStore('track', () => {
     const track = tracks.value.get(id);
     if (track) {
       track.name = name;
+      persistTracks();
     }
   }
 
@@ -77,6 +152,7 @@ export const useTrackStore = defineStore('track', () => {
     const track = tracks.value.get(id);
     if (track) {
       track.volume = Math.max(0, Math.min(100, volume));
+      persistTracks();
     }
   }
 
@@ -84,6 +160,7 @@ export const useTrackStore = defineStore('track', () => {
     const track = tracks.value.get(id);
     if (track) {
       track.pan = Math.max(-100, Math.min(100, pan));
+      persistTracks();
     }
   }
 
@@ -91,6 +168,7 @@ export const useTrackStore = defineStore('track', () => {
     const track = tracks.value.get(id);
     if (track) {
       track.mute = !track.mute;
+      persistTracks();
     }
   }
 
@@ -98,6 +176,7 @@ export const useTrackStore = defineStore('track', () => {
     const track = tracks.value.get(id);
     if (track) {
       track.solo = !track.solo;
+      persistTracks();
     }
   }
 
@@ -124,6 +203,7 @@ export const useTrackStore = defineStore('track', () => {
           }
         }
       });
+      persistTracks();
     }
   }
 
@@ -131,18 +211,65 @@ export const useTrackStore = defineStore('track', () => {
     id: string,
     audioBlob: Blob,
     audioBuffer: AudioBuffer,
+    startTime: number,
   ) {
     const track = tracks.value.get(id);
-    if (track) {
-      track.audioBlob = audioBlob;
-      track.audioBuffer = audioBuffer;
+    if (!track) return;
 
-      await storageService.saveTrackAudio(id, audioBlob);
+    track.audioBlob = markRaw(audioBlob);
+    track.audioBuffer = markRaw(audioBuffer);
+    track.startTime = startTime;
+
+    await storageService.saveTrackAudio(id, audioBlob);
+    await persistTracks();
+  }
+
+  async function startRecording(id: string) {
+    if (recordingTrackId.value) return;
+
+    const transport = useTransportStore();
+    audioEngine.unlock();
+
+    try {
+      await recordingService.start();
+    } catch (error) {
+      errorMessage.value =
+        error instanceof StudioError
+          ? error.userMessage
+          : 'Não foi possível iniciar a gravação.';
+      return;
+    }
+
+    recordingStartTime = transport.currentTime;
+    recordingTrackId.value = id;
+    transport.play();
+  }
+
+  async function stopRecording() {
+    const id = recordingTrackId.value;
+    if (!id) return;
+
+    recordingTrackId.value = null;
+    const transport = useTransportStore();
+    if (transport.isPlaying) transport.pause();
+
+    try {
+      const blob = await recordingService.stop();
+      if (blob.size === 0) {
+        errorMessage.value =
+          'Nenhum áudio foi capturado. Tente gravar de novo.';
+        return;
+      }
+
+      const buffer = await audioEngine.decode(blob);
+      await setTrackAudio(id, blob, buffer, recordingStartTime);
+    } catch {
+      errorMessage.value = 'Não foi possível salvar a gravação.';
     }
   }
 
-  async function loadTrackAudio(id: string): Promise<Blob | null> {
-    return await storageService.loadTrackAudio(id);
+  function clearError() {
+    errorMessage.value = '';
   }
 
   function addRegion(trackId: string, startTime: number, endTime: number) {
@@ -172,10 +299,6 @@ export const useTrackStore = defineStore('track', () => {
     selectedTrackId.value = id;
   }
 
-  function setRecordingTrack(id: string | null) {
-    recordingTrackId.value = id;
-  }
-
   function clearTracks() {
     tracks.value.clear();
     selectedTrackId.value = null;
@@ -186,11 +309,13 @@ export const useTrackStore = defineStore('track', () => {
     tracks,
     selectedTrackId,
     recordingTrackId,
+    errorMessage,
     sortedTracks,
     selectedTrack,
     recordingTrack,
     soloTracks,
     hasSoloTracks,
+    loadTracks,
     addTrack,
     deleteTrack,
     updateTrackName,
@@ -200,11 +325,12 @@ export const useTrackStore = defineStore('track', () => {
     toggleSolo,
     reorderTrack,
     setTrackAudio,
-    loadTrackAudio,
+    startRecording,
+    stopRecording,
+    clearError,
     addRegion,
     deleteRegion,
     selectTrack,
-    setRecordingTrack,
     clearTracks,
   };
 });

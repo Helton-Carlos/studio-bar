@@ -1,5 +1,5 @@
 ﻿import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Project } from '@/types/models';
+import type { Project, StoredTrack } from '@/types/models';
 
 interface StudioDB extends DBSchema {
   audio: {
@@ -97,6 +97,31 @@ class StorageService {
     if (!this.db) await this.init();
 
     await this.db!.delete('audio', trackId);
+  }
+
+  async saveProjectTracks(
+    projectId: string,
+    tracks: StoredTrack[],
+  ): Promise<void> {
+    localStorage.setItem(`studio-tracks-${projectId}`, JSON.stringify(tracks));
+  }
+
+  async loadProjectTracks(projectId: string): Promise<StoredTrack[]> {
+    const data = localStorage.getItem(`studio-tracks-${projectId}`);
+    if (!data) return [];
+
+    try {
+      return JSON.parse(data) as StoredTrack[];
+    } catch (error) {
+      console.error('Failed to parse tracks:', error);
+      return [];
+    }
+  }
+
+  async deleteProjectTracks(projectId: string): Promise<void> {
+    const tracks = await this.loadProjectTracks(projectId);
+    await Promise.all(tracks.map((track) => this.deleteTrackAudio(track.id)));
+    localStorage.removeItem(`studio-tracks-${projectId}`);
   }
 
   async clearAll(): Promise<void> {

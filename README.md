@@ -35,9 +35,8 @@ Este repositório contém o código-fonte da plataforma web do **Studio Bar**, d
 * Formulário / integração para orçamento e reserva de horários de gravação.
 
 ### Tecnologias Utilizadas
-* **Frontend:** `[Ex: Next.js / React / Vue / Tailwind CSS]`
-* **Backend / API:** `[Ex: Node.js / FastAPI / Firebase]`
-* **Deploy:** `[Ex: Vercel / Hostinger]`
+* **Frontend:** `Vue.js / Typescript / Tailwind CSS`
+* **Backend / API:** `Python / FastAPI`
 
 ---
 

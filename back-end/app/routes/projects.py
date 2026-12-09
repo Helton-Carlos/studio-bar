@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.errors import ConflictError
 from app.deps import CurrentUser, DbDep, StorageDep, get_owned_project
 from app.models import Project, utc_now
 from app.schemas import ProjectCreate, ProjectOut, ProjectUpdate
@@ -19,14 +20,14 @@ def list_projects(user: CurrentUser, db: DbDep) -> list[Project]:
 def create_project(payload: ProjectCreate, user: CurrentUser, db: DbDep) -> Project:
     data = payload.model_dump(exclude_none=True)
     if "id" in data and db.get(Project, data["id"]) is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Project id already exists")
+        raise ConflictError("Project id already exists")
     project = Project(user_id=user.id, **data)
     db.add(project)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Project id already exists") from None
+        raise ConflictError("Project id already exists") from None
     return project
 
 

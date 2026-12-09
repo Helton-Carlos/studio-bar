@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.errors import ConflictError
 from app.deps import CurrentUser, DbDep, SettingsDep, StorageDep, get_owned_project, get_owned_track
 from app.models import Track
 from app.schemas import TrackCreate, TrackOut, TrackUpdate
@@ -29,21 +30,18 @@ def create_track(
     project = get_owned_project(db, user, project_id)
     count = db.scalar(select(func.count()).select_from(Track).where(Track.project_id == project.id))
     if count is not None and count >= settings.max_tracks_per_project:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"A project supports at most {settings.max_tracks_per_project} tracks",
-        )
+        raise ConflictError(f"A project supports at most {settings.max_tracks_per_project} tracks")
     data = payload.model_dump(exclude_none=True)
     data["instrument"] = payload.instrument
     if "id" in data and db.get(Track, data["id"]) is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Track id already exists")
+        raise ConflictError("Track id already exists")
     track = Track(project_id=project.id, **data)
     db.add(track)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Track id already exists") from None
+        raise ConflictError("Track id already exists") from None
     return track
 
 

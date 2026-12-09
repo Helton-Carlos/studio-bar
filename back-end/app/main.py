@@ -4,6 +4,7 @@ from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings
+from app.core.errors import register_error_handlers
 from app.core.database import Base, build_engine, build_session_factory
 from app.routes import audio, auth, health, projects, tracks
 from app.storage import AudioStorage
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url=None if settings.is_production else "/openapi.json",
     )
+    register_error_handlers(app)
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)

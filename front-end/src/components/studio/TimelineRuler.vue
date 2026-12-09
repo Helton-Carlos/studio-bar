@@ -1,52 +1,3 @@
-<template>
-  <div class="sticky top-0 z-10 border-b border-base-300 bg-base-200">
-    <div class="flex border-b border-base-300">
-      <div
-        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
-        :style="{ width: TRACK_HEADER_WIDTH }"
-      >
-        Timecode
-      </div>
-      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
-        <div
-          v-for="mark in timeMarks"
-          :key="mark.key"
-          class="pointer-events-none absolute bottom-0 border-l"
-          :class="
-            mark.major
-              ? 'h-full border-base-content/40'
-              : 'h-2 border-base-content/20'
-          "
-          :style="{ left: `${mark.percent}%` }"
-        >
-          <span v-if="mark.label" class="pl-1.5 text-xs text-base-content/70">
-            {{ mark.label }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex">
-      <div
-        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
-        :style="{ width: TRACK_HEADER_WIDTH }"
-      >
-        Compassos
-      </div>
-      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
-        <div
-          v-for="mark in barMarks"
-          :key="mark.key"
-          class="pointer-events-none absolute bottom-0 h-full border-l border-primary/60"
-          :style="{ left: `${mark.percent}%` }"
-        >
-          <span class="pl-1.5 text-xs text-primary">{{ mark.label }}</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useTransportStore } from '@stores/transportStore';
@@ -111,3 +62,52 @@ function seekFromRuler(event: MouseEvent) {
   transport.seek(fraction * transport.duration);
 }
 </script>
+
+<template>
+  <div class="sticky top-0 z-10 border-b border-base-300 bg-base-200">
+    <div class="flex border-b border-base-300">
+      <div
+        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
+        :style="{ width: TRACK_HEADER_WIDTH }"
+      >
+        Timecode
+      </div>
+      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
+        <div
+          v-for="mark in timeMarks"
+          :key="mark.key"
+          class="pointer-events-none absolute bottom-0 border-l"
+          :class="
+            mark.major
+              ? 'h-full border-base-content/40'
+              : 'h-2 border-base-content/20'
+          "
+          :style="{ left: `${mark.percent}%` }"
+        >
+          <span v-if="mark.label" class="pl-1.5 text-xs text-base-content/70">
+            {{ mark.label }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex">
+      <div
+        class="shrink-0 border-r border-base-300 px-2.5 py-1 text-xs text-base-content/60"
+        :style="{ width: TRACK_HEADER_WIDTH }"
+      >
+        Compassos
+      </div>
+      <div class="relative h-7 flex-1 cursor-pointer" @click="seekFromRuler">
+        <div
+          v-for="mark in barMarks"
+          :key="mark.key"
+          class="pointer-events-none absolute bottom-0 h-full border-l border-primary/60"
+          :style="{ left: `${mark.percent}%` }"
+        >
+          <span class="pl-1.5 text-xs text-primary">{{ mark.label }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

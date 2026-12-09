@@ -1,147 +1,3 @@
-<template>
-  <div class="flex border-b border-base-300">
-    <div
-      class="flex shrink-0 border-r border-base-300 bg-base-200"
-      :style="{ width: TRACK_HEADER_WIDTH }"
-    >
-      <div
-        class="w-1.5 shrink-0"
-        :style="{ backgroundColor: track.color }"
-      ></div>
-
-      <div class="min-w-0 flex-1 space-y-1.5 p-2">
-        <div class="flex items-center gap-1">
-          <input
-            type="text"
-            class="input input-ghost input-xs min-w-0 flex-1 font-semibold"
-            :value="track.name"
-            aria-label="Nome da faixa"
-            @change="renameTrack"
-          />
-          <button
-            class="btn btn-ghost btn-xs px-1.5 text-base-content/50 hover:text-error"
-            aria-label="Excluir faixa"
-            @click="trackStore.deleteTrack(track.id)"
-          >
-            <Trash2 class="size-3.5" />
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1">
-          <button
-            class="btn btn-circle btn-xs"
-            :class="isRecording ? 'btn-error animate-pulse' : 'btn-neutral'"
-            :disabled="isAnotherRecording"
-            aria-label="REC - gravar nesta faixa"
-            @click="toggleRecord"
-          >
-            <Circle
-              class="size-3"
-              :class="
-                isRecording ? 'fill-white text-white' : 'fill-error text-error'
-              "
-            />
-          </button>
-          <button
-            class="btn btn-xs w-7"
-            :class="track.mute ? 'btn-warning' : 'btn-neutral'"
-            aria-label="Mudo"
-            @click="trackStore.toggleMute(track.id)"
-          >
-            M
-          </button>
-          <button
-            class="btn btn-xs w-7"
-            :class="track.solo ? 'btn-success' : 'btn-neutral'"
-            aria-label="Solo"
-            @click="trackStore.toggleSolo(track.id)"
-          >
-            S
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <label
-            class="flex items-center gap-1 text-xs text-base-content/60"
-            :title="`Volume ${track.volume}`"
-          >
-            <Volume2 class="size-3.5 shrink-0" />
-            <input
-              type="range"
-              min="0"
-              max="100"
-              class="range range-xs range-primary min-w-0 flex-1"
-              :value="track.volume"
-              @input="changeVolume"
-            />
-          </label>
-          <label
-            class="flex items-center gap-1 text-xs text-base-content/60"
-            :title="`Pan ${panLabel}`"
-          >
-            <ArrowLeftRight class="size-3.5 shrink-0" />
-            <input
-              type="range"
-              min="-100"
-              max="100"
-              class="range range-xs range-primary min-w-0 flex-1"
-              :value="track.pan"
-              @input="changePan"
-            />
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative min-h-20 flex-1 bg-base-100">
-      <div
-        class="absolute inset-0"
-        :style="{ backgroundColor: laneTint }"
-      ></div>
-      <div v-if="isRecording" class="absolute inset-0 bg-error/15"></div>
-
-      <div
-        v-if="track.audioBuffer && clip"
-        class="absolute inset-y-1 overflow-hidden rounded-sm border border-black/30"
-        :style="{
-          left: `${clip.left}%`,
-          width: `${clip.width}%`,
-          backgroundColor: track.color,
-        }"
-      >
-        <span
-          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1.5 text-xs text-white"
-        >
-          {{ track.name }}
-        </span>
-        <Waveform :buffer="track.audioBuffer" color="rgba(255,255,255,0.85)" />
-      </div>
-
-      <div
-        v-if="isRecording"
-        class="absolute inset-0 flex flex-col items-center justify-center gap-1"
-      >
-        <span class="text-sm text-error animate-pulse">● Gravando</span>
-        <progress
-          class="progress progress-error w-40"
-          :value="meterValue"
-          max="100"
-          aria-label="Nível do microfone"
-        ></progress>
-        <span v-if="isSilent" class="text-xs text-warning">
-          Sem sinal. Verifique o microfone selecionado.
-        </span>
-      </div>
-      <div
-        v-else-if="!track.audioBuffer"
-        class="absolute inset-0 flex items-center justify-center text-xs text-base-content/30"
-      >
-        Faixa vazia. Clique no botão vermelho para gravar.
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowLeftRight, Circle, Trash2, Volume2 } from '@lucide/vue';
@@ -229,3 +85,147 @@ async function toggleRecord() {
   await trackStore.startRecording(props.track.id);
 }
 </script>
+
+<template>
+  <div class="flex border-b border-base-300">
+    <div
+      class="flex shrink-0 border-r border-base-300 bg-base-200"
+      :style="{ width: TRACK_HEADER_WIDTH }"
+    >
+      <div
+        class="w-1.5 shrink-0"
+        :style="{ backgroundColor: track.color }"
+      ></div>
+
+      <div class="min-w-0 flex-1 space-y-1.5 p-2">
+        <div class="flex items-center gap-1">
+          <input
+            type="text"
+            class="input input-ghost input-xs min-w-0 flex-1 font-semibold"
+            :value="track.name"
+            aria-label="Nome da faixa"
+            @change="renameTrack"
+          />
+          <button
+            class="btn btn-ghost btn-xs px-1.5 text-base-content/50 hover:text-error"
+            aria-label="Excluir faixa"
+            @click="trackStore.deleteTrack(track.id)"
+          >
+            <Trash2 class="size-4.5" />
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button
+            class="btn btn-circle btn-xs"
+            :class="isRecording ? 'btn-error animate-pulse' : 'btn-neutral'"
+            :disabled="isAnotherRecording"
+            aria-label="REC - gravar nesta faixa"
+            @click="toggleRecord"
+          >
+            <Circle
+              class="size-4"
+              :class="
+                isRecording ? 'fill-white text-white' : 'fill-error text-error'
+              "
+            />
+          </button>
+          <button
+            class="btn btn-xs w-7"
+            :class="track.mute ? 'btn-warning' : 'btn-neutral'"
+            aria-label="Mudo"
+            @click="trackStore.toggleMute(track.id)"
+          >
+            M
+          </button>
+          <button
+            class="btn btn-xs w-7"
+            :class="track.solo ? 'btn-success' : 'btn-neutral'"
+            aria-label="Solo"
+            @click="trackStore.toggleSolo(track.id)"
+          >
+            S
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label
+            class="flex items-center gap-1 text-xs text-base-content/60"
+            :title="`Volume ${track.volume}`"
+          >
+            <Volume2 class="size-4.5 shrink-0" />
+            <input
+              type="range"
+              min="0"
+              max="100"
+              class="range range-xs range-primary min-w-0 flex-1"
+              :value="track.volume"
+              @input="changeVolume"
+            />
+          </label>
+          <label
+            class="flex items-center gap-1 text-xs text-base-content/60"
+            :title="`Pan ${panLabel}`"
+          >
+            <ArrowLeftRight class="size-4.5 shrink-0" />
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              class="range range-xs range-primary min-w-0 flex-1"
+              :value="track.pan"
+              @input="changePan"
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative min-h-20 flex-1 bg-base-100">
+      <div
+        class="absolute inset-0"
+        :style="{ backgroundColor: laneTint }"
+      ></div>
+      <div v-if="isRecording" class="absolute inset-0 bg-error/15"></div>
+
+      <div
+        v-if="track.audioBuffer && clip"
+        class="absolute inset-y-1 overflow-hidden rounded-sm border border-black/30"
+        :style="{
+          left: `${clip.left}%`,
+          width: `${clip.width}%`,
+          backgroundColor: track.color,
+        }"
+      >
+        <span
+          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1.5 text-xs text-white"
+        >
+          {{ track.name }}
+        </span>
+        <Waveform :buffer="track.audioBuffer" color="rgba(255,255,255,0.85)" />
+      </div>
+
+      <div
+        v-if="isRecording"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-1"
+      >
+        <span class="text-sm text-error animate-pulse">● Gravando</span>
+        <progress
+          class="progress progress-error w-40"
+          :value="meterValue"
+          max="100"
+          aria-label="Nível do microfone"
+        ></progress>
+        <span v-if="isSilent" class="text-xs text-warning">
+          Sem sinal. Verifique o microfone selecionado.
+        </span>
+      </div>
+      <div
+        v-else-if="!track.audioBuffer"
+        class="absolute inset-0 flex items-center justify-center text-xs text-base-content/30"
+      >
+        Faixa vazia. Clique no botão vermelho para gravar.
+      </div>
+    </div>
+  </div>
+</template>

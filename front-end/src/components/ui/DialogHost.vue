@@ -1,61 +1,3 @@
-<template>
-  <div
-    v-if="current"
-    :key="current.id"
-    class="modal modal-open z-50"
-    role="dialog"
-    aria-modal="true"
-    :aria-label="current.title"
-  >
-    <div class="modal-box">
-      <h2 class="flex items-center gap-2.5 text-xl font-bold">
-        <component :is="icon" class="size-6 shrink-0" :class="iconClass" />
-        {{ current.title }}
-      </h2>
-
-      <p v-if="current.message" class="mt-3 text-base-content/70">
-        {{ current.message }}
-      </p>
-
-      <fieldset v-if="current.kind === 'prompt'" class="fieldset mt-2">
-        <legend v-if="current.inputLabel" class="fieldset-legend">
-          {{ current.inputLabel }}
-        </legend>
-        <input
-          ref="inputElement"
-          v-model="inputText"
-          type="text"
-          class="input w-full"
-          :placeholder="current.inputPlaceholder"
-          @keyup.enter="confirmDialog"
-        />
-      </fieldset>
-
-      <div class="modal-action">
-        <button
-          v-if="current.kind !== 'alert'"
-          class="btn gap-1.5"
-          @click="dialogStore.dismiss()"
-        >
-          <X class="size-4" />
-          {{ current.cancelLabel ?? 'Cancelar' }}
-        </button>
-        <button
-          ref="confirmButton"
-          class="btn gap-1.5"
-          :class="buttonClass"
-          :disabled="isConfirmDisabled"
-          @click="confirmDialog"
-        >
-          <Check class="size-4" />
-          {{ current.confirmLabel ?? 'OK' }}
-        </button>
-      </div>
-    </div>
-    <div class="modal-backdrop" @click="dialogStore.dismiss()"></div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
@@ -126,3 +68,61 @@ function onKeydown(event: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onKeydown));
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 </script>
+
+<template>
+  <div
+    v-if="current"
+    :key="current.id"
+    class="modal modal-open z-50"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="current.title"
+  >
+    <div class="modal-box">
+      <h2 class="flex items-center gap-2.5 text-xl font-bold">
+        <component :is="icon" class="size-7 shrink-0" :class="iconClass" />
+        {{ current.title }}
+      </h2>
+
+      <p v-if="current.message" class="mt-3 text-base-content/70">
+        {{ current.message }}
+      </p>
+
+      <fieldset v-if="current.kind === 'prompt'" class="fieldset mt-2">
+        <legend v-if="current.inputLabel" class="fieldset-legend">
+          {{ current.inputLabel }}
+        </legend>
+        <input
+          ref="inputElement"
+          v-model="inputText"
+          type="text"
+          class="input w-full"
+          :placeholder="current.inputPlaceholder"
+          @keyup.enter="confirmDialog"
+        />
+      </fieldset>
+
+      <div class="modal-action">
+        <button
+          v-if="current.kind !== 'alert'"
+          class="btn gap-1.5"
+          @click="dialogStore.dismiss()"
+        >
+          <X class="size-5" />
+          {{ current.cancelLabel ?? 'Cancelar' }}
+        </button>
+        <button
+          ref="confirmButton"
+          class="btn gap-1.5"
+          :class="buttonClass"
+          :disabled="isConfirmDisabled"
+          @click="confirmDialog"
+        >
+          <Check class="size-5" />
+          {{ current.confirmLabel ?? 'OK' }}
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop" @click="dialogStore.dismiss()"></div>
+  </div>
+</template>

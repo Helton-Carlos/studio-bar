@@ -1,31 +1,3 @@
-<template>
-  <div class="shrink-0 border-t border-base-300 bg-base-200 p-2">
-    <div
-      class="relative h-12 cursor-pointer overflow-hidden rounded border border-base-300 bg-base-100"
-      aria-label="Resumo do projeto"
-      @click="seekFromOverview"
-    >
-      <div
-        v-for="clip in clips"
-        :key="clip.id"
-        class="absolute rounded-sm opacity-80"
-        :style="{
-          top: `${clip.top}%`,
-          height: `${ROW_HEIGHT_PERCENT}%`,
-          left: `${clip.left}%`,
-          width: `${clip.width}%`,
-          backgroundColor: clip.color,
-        }"
-      ></div>
-
-      <div
-        class="pointer-events-none absolute inset-y-0 w-px bg-primary"
-        :style="{ left: `${transport.progress}%` }"
-      ></div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useTrackStore } from '@stores/trackStore';
@@ -63,3 +35,31 @@ function seekFromOverview(event: MouseEvent) {
   transport.seek(fraction * transport.duration);
 }
 </script>
+
+<template>
+  <div class="shrink-0 border-t border-base-300 bg-base-200 p-2">
+    <div
+      class="relative h-12 cursor-pointer overflow-hidden rounded border border-base-300 bg-base-100"
+      aria-label="Resumo do projeto"
+      @click="seekFromOverview"
+    >
+      <div
+        v-for="clip in clips"
+        :key="clip.id"
+        class="absolute rounded-sm opacity-80"
+        :style="{
+          top: `${clip.top}%`,
+          height: `${ROW_HEIGHT_PERCENT}%`,
+          left: `${clip.left}%`,
+          width: `${clip.width}%`,
+          backgroundColor: clip.color,
+        }"
+      ></div>
+
+      <div
+        class="pointer-events-none absolute inset-y-0 w-px bg-primary"
+        :style="{ left: `${transport.progress}%` }"
+      ></div>
+    </div>
+  </div>
+</template>

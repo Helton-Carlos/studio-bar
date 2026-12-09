@@ -1,7 +1,3 @@
-<template>
-  <canvas ref="canvas" class="size-full" width="800" height="100"></canvas>
-</template>
-
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import type { WaveformProps } from '@/types/components';
@@ -46,3 +42,7 @@ function draw() {
 onMounted(draw);
 watch(() => [props.buffer, props.color], draw);
 </script>
+
+<template>
+  <canvas ref="canvas" class="size-full" width="800" height="100"></canvas>
+</template>

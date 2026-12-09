@@ -1,75 +1,3 @@
-<template>
-  <div
-    v-if="!isReady || !project"
-    class="flex min-h-screen items-center justify-center bg-base-100"
-  >
-    <span class="loading loading-spinner loading-lg text-primary"></span>
-  </div>
-
-  <div v-else class="flex h-screen flex-col bg-base-100">
-    <header
-      class="flex h-12 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3.5"
-    >
-      <button
-        class="btn btn-ghost btn-sm gap-2 pl-2.5"
-        aria-label="Voltar para os projetos"
-        @click="goToDashboard"
-      >
-        <ArrowLeft class="size-4" />
-        Projetos
-      </button>
-      <span class="h-5 w-px bg-base-content/20"></span>
-      <h1 class="flex items-center gap-2 text-sm font-semibold">
-        <AudioLines class="size-4 text-primary" />
-        {{ project.name }}
-      </h1>
-      <span class="flex-1"></span>
-      <button class="btn btn-primary btn-sm gap-2" disabled>
-        <Download class="size-4" />
-        Exportar
-      </button>
-    </header>
-
-    <TransportBar />
-
-    <div
-      class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-3.5 text-xs"
-    >
-      <button
-        class="btn btn-neutral btn-xs gap-1"
-        :disabled="!canAddTrack"
-        @click="addTrack"
-      >
-        <Plus class="size-3.5" />
-        Faixa
-      </button>
-      <span class="flex items-center gap-1.5 text-base-content/60">
-        <Layers class="size-3.5" />
-        Faixas {{ sortedTracks.length }}/{{ MAX_TRACKS }}
-      </span>
-    </div>
-
-    <main class="flex-1 overflow-auto">
-      <div class="relative min-w-225">
-        <TimelineRuler />
-
-        <TrackRow
-          v-for="track in sortedTracks"
-          :key="track.id"
-          :track="track"
-        />
-
-        <div
-          class="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-primary"
-          :style="{ left: playheadLeft }"
-        ></div>
-      </div>
-    </main>
-
-    <OverviewBar />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -149,3 +77,75 @@ async function addTrack() {
   await trackStore.addTrack(project.value.id);
 }
 </script>
+
+<template>
+  <div
+    v-if="!isReady || !project"
+    class="flex min-h-screen items-center justify-center bg-base-100"
+  >
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <div v-else class="flex h-screen flex-col bg-base-100">
+    <header
+      class="flex h-12 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3.5"
+    >
+      <button
+        class="btn btn-ghost btn-sm gap-2 pl-2.5"
+        aria-label="Voltar para os projetos"
+        @click="goToDashboard"
+      >
+        <ArrowLeft class="size-5" />
+        Projetos
+      </button>
+      <span class="h-5 w-px bg-base-content/20"></span>
+      <h1 class="flex items-center gap-2 text-sm font-semibold">
+        <AudioLines class="size-5 text-primary" />
+        {{ project.name }}
+      </h1>
+      <span class="flex-1"></span>
+      <button class="btn btn-primary btn-sm gap-2" disabled>
+        <Download class="size-5" />
+        Exportar
+      </button>
+    </header>
+
+    <TransportBar />
+
+    <div
+      class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-3.5 text-xs"
+    >
+      <button
+        class="btn btn-neutral btn-xs gap-1"
+        :disabled="!canAddTrack"
+        @click="addTrack"
+      >
+        <Plus class="size-4.5" />
+        Faixa
+      </button>
+      <span class="flex items-center gap-1.5 text-base-content/60">
+        <Layers class="size-4.5" />
+        Faixas {{ sortedTracks.length }}/{{ MAX_TRACKS }}
+      </span>
+    </div>
+
+    <main class="flex-1 overflow-auto">
+      <div class="relative min-w-225">
+        <TimelineRuler />
+
+        <TrackRow
+          v-for="track in sortedTracks"
+          :key="track.id"
+          :track="track"
+        />
+
+        <div
+          class="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-primary"
+          :style="{ left: playheadLeft }"
+        ></div>
+      </div>
+    </main>
+
+    <OverviewBar />
+  </div>
+</template>

@@ -1,12 +1,10 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref } from 'vue'
 import heroImg from '../assets/hero.png'
 import viteLogo from '../assets/vite.svg'
 import vueLogo from '../assets/vue.svg'
-
 const count = ref(0)
 </script>
-
 <template>
   <section id="center">
     <div class="hero">
@@ -22,9 +20,7 @@ const count = ref(0)
       Count is {{ count }}
     </button>
   </section>
-
   <div class="ticks"></div>
-
   <section id="next-steps">
     <div id="docs">
       <svg class="icon" role="presentation" aria-hidden="true">
@@ -89,7 +85,6 @@ const count = ref(0)
       </ul>
     </div>
   </section>
-
   <div class="ticks"></div>
   <section id="spacer"></section>
 </template>

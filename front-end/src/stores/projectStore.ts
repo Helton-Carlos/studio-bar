@@ -1,21 +1,18 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Project } from '../types/models'
 import { storageService } from '../services/StorageService'
-
 export const useProjectStore = defineStore('project', () => {
   // State
   const projects = ref<Project[]>([])
   const currentProject = ref<Project | null>(null)
   const loading = ref(false)
-
   // Getters
   const sortedProjects = computed(() => {
     return [...projects.value].sort(
       (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()
     )
   })
-
   // Actions
   async function loadProjects() {
     loading.value = true
@@ -28,7 +25,6 @@ export const useProjectStore = defineStore('project', () => {
       loading.value = false
     }
   }
-
   async function createProject(name: string, bpm: number) {
     const newProject: Project = {
       id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -39,13 +35,10 @@ export const useProjectStore = defineStore('project', () => {
       duration: 0,
       trackIds: [],
     }
-
     await storageService.saveProjectMetadata(newProject)
     projects.value.push(newProject)
-    
     return newProject
   }
-
   async function openProject(id: string) {
     loading.value = true
     try {
@@ -60,53 +53,44 @@ export const useProjectStore = defineStore('project', () => {
       loading.value = false
     }
   }
-
   async function deleteProject(id: string) {
     await storageService.deleteProjectMetadata(id)
     projects.value = projects.value.filter((p) => p.id !== id)
-    
     if (currentProject.value?.id === id) {
       currentProject.value = null
     }
   }
-
   async function renameProject(id: string, name: string) {
     const project = projects.value.find((p) => p.id === id)
     if (project) {
       project.name = name
       project.updatedAt = new Date()
       await storageService.saveProjectMetadata(project)
-      
       if (currentProject.value?.id === id) {
         currentProject.value = { ...project }
       }
     }
   }
-
   async function saveCurrentProject() {
     if (currentProject.value) {
       currentProject.value.updatedAt = new Date()
       await storageService.saveProjectMetadata(currentProject.value)
-      
       const index = projects.value.findIndex((p) => p.id === currentProject.value!.id)
       if (index !== -1) {
         projects.value[index] = { ...currentProject.value }
       }
     }
   }
-
   function updateProjectDuration(duration: number) {
     if (currentProject.value) {
       currentProject.value.duration = duration
     }
   }
-
   function addTrackToProject(trackId: string) {
     if (currentProject.value && !currentProject.value.trackIds.includes(trackId)) {
       currentProject.value.trackIds.push(trackId)
     }
   }
-
   function removeTrackFromProject(trackId: string) {
     if (currentProject.value) {
       currentProject.value.trackIds = currentProject.value.trackIds.filter(
@@ -114,16 +98,13 @@ export const useProjectStore = defineStore('project', () => {
       )
     }
   }
-
   return {
     // State
     projects,
     currentProject,
     loading,
-    
     // Getters
     sortedProjects,
-    
     // Actions
     loadProjects,
     createProject,

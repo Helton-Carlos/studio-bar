@@ -2,7 +2,6 @@
 
 export const generateTrackColor = (): string => {
   const colors = [
-    '#ef4444',
     '#f97316',
     '#f59e0b',
     '#eab308',

@@ -1,7 +1,7 @@
 import type { Track } from '@/types/models';
 import type { PlayingTrack, TrackMix } from '@/types/audio';
+import { BEATS_PER_BAR } from '@/constants/timeline';
 
-const BEATS_PER_BAR = 4;
 const SCHEDULER_INTERVAL_MS = 25;
 const LOOKAHEAD_SECONDS = 0.1;
 const CLICK_DURATION_SECONDS = 0.05;

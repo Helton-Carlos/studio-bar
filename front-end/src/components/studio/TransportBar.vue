@@ -1,51 +1,97 @@
 <template>
   <div
-    class="flex items-center gap-6 px-4 py-3 bg-base-200 border-b border-base-300"
+    class="flex flex-wrap items-center gap-3 border-b border-base-300 bg-base-200 px-3 py-2"
   >
+    <div
+      class="flex w-32 items-center gap-2 rounded border border-base-300 bg-base-100 px-2 py-1.5 text-xs"
+    >
+      <span class="size-2 rounded-full" :class="status.dot"></span>
+      <span>{{ status.label }}</span>
+    </div>
+
     <div class="join">
       <button
-        class="btn btn-sm join-item"
-        :class="transport.isPlaying ? 'btn-primary' : 'btn-outline'"
-        :aria-label="transport.isPlaying ? 'Pausar' : 'Reproduzir'"
-        @click="togglePlay"
+        class="btn btn-neutral btn-sm join-item"
+        aria-label="Voltar ao início"
+        @click="goToStart"
       >
-        {{ transport.isPlaying ? '⏸' : '▶' }}
+        <svg viewBox="0 0 24 24" class="size-4 fill-current">
+          <path d="M6 5h2v14H6zM20 5v14L9 12z" />
+        </svg>
       </button>
       <button
-        class="btn btn-sm btn-outline join-item"
+        class="btn btn-neutral btn-sm join-item"
         aria-label="Parar"
         @click="stop"
       >
-        ⏹
+        <svg viewBox="0 0 24 24" class="size-4 fill-current">
+          <path d="M6 6h12v12H6z" />
+        </svg>
+      </button>
+      <button
+        class="btn btn-sm join-item"
+        :class="transport.isPlaying ? 'btn-primary' : 'btn-neutral'"
+        :aria-label="transport.isPlaying ? 'Pausar' : 'Reproduzir'"
+        @click="togglePlay"
+      >
+        <svg viewBox="0 0 24 24" class="size-4 fill-current">
+          <path v-if="transport.isPlaying" d="M6 5h4v14H6zM14 5h4v14h-4z" />
+          <path v-else d="M8 5v14l11-7z" />
+        </svg>
       </button>
     </div>
 
-    <div class="font-mono text-2xl tabular-nums">
-      {{ transport.currentTimeFormatted }}
+    <div
+      class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
+    >
+      <div class="text-xs uppercase leading-none text-base-content/40">
+        Tempo
+      </div>
+      <div
+        class="font-mono text-2xl leading-tight tabular-nums text-success"
+        aria-label="Posição atual"
+      >
+        {{ transport.currentTimeFormatted }}
+      </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <span class="text-sm text-base-content/60">BPM</span>
+    <div
+      class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
+    >
+      <div class="text-xs uppercase leading-none text-base-content/40">
+        Compasso
+      </div>
+      <div class="font-mono text-2xl leading-tight tabular-nums text-success">
+        {{ barsBeatsTicks }}
+      </div>
+    </div>
+
+    <div
+      class="flex items-center gap-2 rounded border border-base-300 bg-base-100 px-2 py-1 text-xs"
+    >
+      <span class="text-base-content/50">BPM</span>
       <input
         type="number"
         min="60"
         max="240"
-        class="input input-sm w-20"
+        class="input input-xs w-16 text-center"
+        aria-label="BPM"
         :value="transport.bpm"
         @change="changeBpm"
       />
+      <span class="text-base-content/50">Fórmula</span>
+      <span class="font-mono">{{ BEATS_PER_BAR }}/4</span>
     </div>
 
-    <div class="flex items-center gap-3">
-      <label class="label cursor-pointer gap-2">
-        <input
-          type="checkbox"
-          class="toggle toggle-sm toggle-primary"
-          :checked="transport.metronomeEnabled"
-          @change="toggleMetronome"
-        />
-        <span class="text-sm">Metrônomo</span>
-      </label>
+    <div class="flex items-center gap-2">
+      <button
+        class="btn btn-xs"
+        :class="transport.metronomeEnabled ? 'btn-primary' : 'btn-neutral'"
+        :aria-pressed="transport.metronomeEnabled"
+        @click="toggleMetronome"
+      >
+        Metrônomo
+      </button>
       <input
         type="range"
         min="0"
@@ -61,10 +107,44 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { audioEngine } from '@services/AudioEngine';
+import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
+import { BEATS_PER_BAR, TICKS_PER_BEAT } from '@/constants/timeline';
 
 const transport = useTransportStore();
+const trackStore = useTrackStore();
+
+const status = computed(() => {
+  if (trackStore.recordingTrackId) {
+    return { label: 'Em gravação', dot: 'bg-error animate-pulse' };
+  }
+  if (transport.isPlaying) {
+    return { label: 'Reproduzindo', dot: 'bg-success' };
+  }
+  if (transport.isPaused) {
+    return { label: 'Pausado', dot: 'bg-warning' };
+  }
+  return { label: 'Parado', dot: 'bg-base-content/30' };
+});
+
+const barsBeatsTicks = computed(() => {
+  const totalBeats = (transport.currentTime * transport.bpm) / 60;
+  const bar = Math.floor(totalBeats / BEATS_PER_BAR) + 1;
+  const beat = (Math.floor(totalBeats) % BEATS_PER_BAR) + 1;
+  const ticks = Math.floor((totalBeats % 1) * TICKS_PER_BEAT);
+
+  return [
+    String(bar).padStart(3, '0'),
+    String(beat).padStart(2, '0'),
+    String(ticks).padStart(4, '0'),
+  ].join('|');
+});
+
+function goToStart() {
+  transport.seek(0);
+}
 
 function togglePlay() {
   if (transport.isPlaying) {

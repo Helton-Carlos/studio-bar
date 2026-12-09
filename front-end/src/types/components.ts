@@ -28,3 +28,21 @@ export interface WaveformProps {
   buffer: AudioBuffer;
   color: string;
 }
+
+export interface ClipPosition {
+  left: number;
+  width: number;
+}
+
+export interface OverviewClip extends ClipPosition {
+  id: string;
+  color: string;
+  top: number;
+}
+
+export interface RulerMark {
+  key: number;
+  percent: number;
+  major: boolean;
+  label: string;
+}

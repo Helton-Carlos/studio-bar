@@ -1,114 +1,140 @@
 <template>
   <div class="flex border-b border-base-300">
     <div
-      class="w-72 shrink-0 bg-base-200 border-r border-base-300 p-3 space-y-2"
-    >
-      <div class="flex items-center gap-2">
-        <span
-          class="size-3 rounded-full shrink-0"
-          :style="{ backgroundColor: track.color }"
-        ></span>
-        <input
-          type="text"
-          class="input input-ghost input-xs flex-1 font-semibold"
-          :value="track.name"
-          aria-label="Nome da faixa"
-          @change="renameTrack"
-        />
-        <button
-          class="btn btn-ghost btn-xs text-error"
-          aria-label="Excluir faixa"
-          @click="trackStore.deleteTrack(track.id)"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="flex gap-1">
-        <button
-          class="btn btn-xs"
-          :class="isRecording ? 'btn-error' : 'btn-outline btn-error'"
-          :disabled="isAnotherRecording"
-          @click="toggleRecord"
-        >
-          ● REC
-        </button>
-        <button
-          class="btn btn-xs"
-          :class="track.mute ? 'btn-warning' : 'btn-outline'"
-          @click="trackStore.toggleMute(track.id)"
-        >
-          M
-        </button>
-        <button
-          class="btn btn-xs"
-          :class="track.solo ? 'btn-success' : 'btn-outline'"
-          @click="trackStore.toggleSolo(track.id)"
-        >
-          S
-        </button>
-      </div>
-
-      <label class="flex items-center gap-2 text-xs text-base-content/60">
-        <span class="w-8">Vol</span>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          class="range range-xs range-primary flex-1"
-          :value="track.volume"
-          @input="changeVolume"
-        />
-        <span class="w-8 text-right tabular-nums">{{ track.volume }}</span>
-      </label>
-
-      <label class="flex items-center gap-2 text-xs text-base-content/60">
-        <span class="w-8">Pan</span>
-        <input
-          type="range"
-          min="-100"
-          max="100"
-          class="range range-xs range-secondary flex-1"
-          :value="track.pan"
-          @input="changePan"
-        />
-        <span class="w-8 text-right tabular-nums">{{ panLabel }}</span>
-      </label>
-    </div>
-
-    <div
-      class="relative flex-1 h-28 bg-base-100"
-      :class="{ 'bg-error/10': isRecording }"
+      class="flex shrink-0 border-r border-base-300 bg-base-200"
+      :style="{ width: TRACK_HEADER_WIDTH }"
     >
       <div
-        v-if="track.audioBuffer"
-        class="absolute inset-y-2 overflow-hidden rounded border border-base-300 bg-base-200"
-        :style="clipStyle"
+        class="w-1.5 shrink-0"
+        :style="{ backgroundColor: track.color }"
+      ></div>
+
+      <div class="min-w-0 flex-1 space-y-1 p-1.5">
+        <div class="flex items-center gap-1">
+          <input
+            type="text"
+            class="input input-ghost input-xs min-w-0 flex-1 font-semibold"
+            :value="track.name"
+            aria-label="Nome da faixa"
+            @change="renameTrack"
+          />
+          <button
+            class="btn btn-ghost btn-xs px-1 text-base-content/50 hover:text-error"
+            aria-label="Excluir faixa"
+            @click="trackStore.deleteTrack(track.id)"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button
+            class="btn btn-circle btn-xs"
+            :class="isRecording ? 'btn-error animate-pulse' : 'btn-neutral'"
+            :disabled="isAnotherRecording"
+            aria-label="REC - gravar nesta faixa"
+            @click="toggleRecord"
+          >
+            <span
+              class="size-2.5 rounded-full"
+              :class="isRecording ? 'bg-white' : 'bg-error'"
+            ></span>
+          </button>
+          <button
+            class="btn btn-xs w-7"
+            :class="track.mute ? 'btn-warning' : 'btn-neutral'"
+            aria-label="Mudo"
+            @click="trackStore.toggleMute(track.id)"
+          >
+            M
+          </button>
+          <button
+            class="btn btn-xs w-7"
+            :class="track.solo ? 'btn-success' : 'btn-neutral'"
+            aria-label="Solo"
+            @click="trackStore.toggleSolo(track.id)"
+          >
+            S
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label
+            class="flex items-center gap-1 text-xs text-base-content/60"
+            :title="`Volume ${track.volume}`"
+          >
+            <span>Vol</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              class="range range-xs range-primary min-w-0 flex-1"
+              :value="track.volume"
+              @input="changeVolume"
+            />
+          </label>
+          <label
+            class="flex items-center gap-1 text-xs text-base-content/60"
+            :title="`Pan ${panLabel}`"
+          >
+            <span>Pan</span>
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              class="range range-xs range-primary min-w-0 flex-1"
+              :value="track.pan"
+              @input="changePan"
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative h-20 flex-1 bg-base-100">
+      <div
+        class="absolute inset-0"
+        :style="{ backgroundColor: laneTint }"
+      ></div>
+      <div v-if="isRecording" class="absolute inset-0 bg-error/15"></div>
+
+      <div
+        v-if="track.audioBuffer && clip"
+        class="absolute inset-y-1 overflow-hidden rounded-sm border border-black/30"
+        :style="{
+          left: `${clip.left}%`,
+          width: `${clip.width}%`,
+          backgroundColor: track.color,
+        }"
       >
-        <Waveform :buffer="track.audioBuffer" :color="track.color" />
+        <span
+          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1 text-xs text-white"
+        >
+          {{ track.name }}
+        </span>
+        <Waveform :buffer="track.audioBuffer" color="rgba(255,255,255,0.85)" />
       </div>
 
       <div
         v-if="isRecording"
-        class="absolute inset-0 flex flex-col items-center justify-center gap-2"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-1"
       >
         <span class="text-sm text-error animate-pulse">● Gravando</span>
         <progress
-          class="progress progress-error w-48"
+          class="progress progress-error w-40"
           :value="meterValue"
           max="100"
           aria-label="Nível do microfone"
         ></progress>
         <span v-if="isSilent" class="text-xs text-warning">
-          Sem sinal do microfone. Verifique se o microfone certo está
-          selecionado e não está mudo.
+          Sem sinal. Verifique o microfone selecionado.
         </span>
       </div>
       <div
         v-else-if="!track.audioBuffer"
-        class="absolute inset-0 flex items-center justify-center text-sm text-base-content/30"
+        class="absolute inset-0 flex items-center justify-center text-xs text-base-content/30"
       >
-        Faixa vazia. Clique em REC para gravar.
+        Faixa vazia. Clique no botão vermelho para gravar.
       </div>
     </div>
   </div>
@@ -120,9 +146,12 @@ import Waveform from '@/components/studio/Waveform.vue';
 import { useInputLevel } from '@/composables/useInputLevel';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
+import { TRACK_HEADER_WIDTH } from '@/constants/timeline';
+import { getClipPosition } from '@/utils/timeline';
 import type { TrackRowProps } from '@/types/components';
 
 const METER_GAIN = 200;
+const LANE_TINT_PERCENT = 14;
 
 const props = defineProps<TrackRowProps>();
 
@@ -149,17 +178,12 @@ const panLabel = computed(() => {
   return `${side}${Math.abs(props.track.pan)}`;
 });
 
-const clipStyle = computed(() => {
-  const buffer = props.track.audioBuffer;
-  if (!buffer || transport.duration === 0) return {};
+const laneTint = computed(
+  () =>
+    `color-mix(in srgb, ${props.track.color} ${LANE_TINT_PERCENT}%, transparent)`,
+);
 
-  const left = (props.track.startTime / transport.duration) * 100;
-  const width = (buffer.duration / transport.duration) * 100;
-  return {
-    left: `${left}%`,
-    width: `${Math.min(width, 100 - left)}%`,
-  };
-});
+const clip = computed(() => getClipPosition(props.track, transport.duration));
 
 function renameTrack(event: Event) {
   const input = event.target as HTMLInputElement;

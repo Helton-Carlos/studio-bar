@@ -20,9 +20,7 @@
       </div>
 
       <div v-else-if="sortedProjects.length === 0" class="text-center py-12">
-        <div class="text-text-secondary mb-4">
-          Nenhum projeto encontrado
-        </div>
+        <div class="text-text-secondary mb-4">Nenhum projeto encontrado</div>
         <button @click="showNewProjectModal = true" class="btn-secondary">
           Criar seu primeiro projeto
         </button>
@@ -69,10 +67,8 @@
       @click.self="showNewProjectModal = false"
     >
       <div class="card max-w-md w-full mx-4">
-        <h2 class="text-2xl font-bold text-text-primary mb-4">
-          Novo Projeto
-        </h2>
-        
+        <h2 class="text-2xl font-bold text-text-primary mb-4">Novo Projeto</h2>
+
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-text-secondary mb-2">
@@ -105,9 +101,7 @@
             <button @click="showNewProjectModal = false" class="btn-secondary">
               Cancelar
             </button>
-            <button @click="createNewProject" class="btn-primary">
-              Criar
-            </button>
+            <button @click="createNewProject" class="btn-primary">Criar</button>
           </div>
         </div>
       </div>
@@ -116,55 +110,55 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useProjectStore } from '@stores/projectStore'
-import { storeToRefs } from 'pinia'
+import { ref, onMounted } from 'vue';
+import { useProjectStore } from '@stores/projectStore';
+import { storeToRefs } from 'pinia';
+import type { Project } from '@/types/models';
 
-const projectStore = useProjectStore()
-const { sortedProjects, loading } = storeToRefs(projectStore)
+const projectStore = useProjectStore();
+const { sortedProjects, loading } = storeToRefs(projectStore);
 
-const showNewProjectModal = ref<boolean>(false)
-const newProjectName = ref<string>('')
-const newProjectBpm = ref<number>(120)
+const showNewProjectModal = ref<boolean>(false);
+const newProjectName = ref<string>('');
+const newProjectBpm = ref<number>(120);
 
 onMounted(async () => {
-  await projectStore.loadProjects()
-})
+  await projectStore.loadProjects();
+});
 
 async function createNewProject() {
   if (!newProjectName.value.trim()) {
-    alert('Por favor, insira um nome para o projeto')
-    return
+    alert('Por favor, insira um nome para o projeto');
+    return;
   }
 
-  await projectStore.createProject(newProjectName.value, newProjectBpm.value)
-  showNewProjectModal.value = false
-  newProjectName.value = ''
-  newProjectBpm.value = 120
+  await projectStore.createProject(newProjectName.value, newProjectBpm.value);
+  showNewProjectModal.value = false;
+  newProjectName.value = '';
+  newProjectBpm.value = 120;
 }
 
 async function openProject(id: string) {
-  await projectStore.openProject(id)
-  console.log('Opening project:', id)
+  await projectStore.openProject(id);
 }
 
-function renameProject(project: any) {
-  const newName = prompt('Novo nome:', project.name)
+function renameProject(project: Project) {
+  const newName = prompt('Novo nome:', project.name);
   if (newName && newName.trim()) {
-    projectStore.renameProject(project.id, newName.trim())
+    projectStore.renameProject(project.id, newName.trim());
   }
 }
 
 async function deleteProject(id: string) {
   if (confirm('Tem certeza que deseja excluir este projeto?')) {
-    await projectStore.deleteProject(id)
+    await projectStore.deleteProject(id);
   }
 }
 
 function formatDuration(seconds: number): string {
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `+"${mins}:"+`
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
 function formatDate(date: Date): string {
@@ -172,6 +166,6 @@ function formatDate(date: Date): string {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  }).format(date)
+  }).format(date);
 }
 </script>

@@ -1,36 +1,36 @@
-﻿import { http, HttpResponse } from 'msw'
-import { mockTracks, generateTrackColor } from '@mocks/data'
-import type { Track } from '@types/models'
+﻿import { http, HttpResponse } from 'msw';
+import { mockTracks, generateTrackColor } from '@mocks/data';
+import type { Track } from '@/types/models';
 
-let tracks = new Map(mockTracks)
+const tracks = new Map(mockTracks);
 
 export const trackHandlers = [
   http.get('/api/projects/:projectId/tracks', ({ params }) => {
-    const { projectId } = params
+    const { projectId } = params;
     const projectTracks = Array.from(tracks.values()).filter(
-      (t) => t.projectId === projectId
-    )
+      (t) => t.projectId === projectId,
+    );
 
-    return HttpResponse.json(projectTracks)
+    return HttpResponse.json(projectTracks);
   }),
 
   http.get('/api/tracks/:id', ({ params }) => {
-    const { id } = params
-    const track = tracks.get(id as string)
+    const { id } = params;
+    const track = tracks.get(id as string);
 
     if (!track) {
-      return new HttpResponse(null, { status: 404 })
+      return new HttpResponse(null, { status: 404 });
     }
 
-    return HttpResponse.json(track)
+    return HttpResponse.json(track);
   }),
 
   http.post('/api/projects/:projectId/tracks', async ({ params, request }) => {
-    const { projectId } = params
-    const body = (await request.json()) as Partial<Track>
+    const { projectId } = params;
+    const body = (await request.json()) as Partial<Track>;
 
     const newTrack: Track = {
-      id: +"	rack-"+,
+      id: `track-${Date.now()}`,
       projectId: projectId as string,
       name: body.name || 'New Track',
       color: body.color || generateTrackColor(),
@@ -42,42 +42,42 @@ export const trackHandlers = [
       solo: false,
       order: body.order || 0,
       regions: [],
-    }
+    };
 
-    tracks.set(newTrack.id, newTrack)
+    tracks.set(newTrack.id, newTrack);
 
-    return HttpResponse.json(newTrack, { status: 201 })
+    return HttpResponse.json(newTrack, { status: 201 });
   }),
 
   http.put('/api/tracks/:id', async ({ params, request }) => {
-    const { id } = params
-    const body = (await request.json()) as Partial<Track>
+    const { id } = params;
+    const body = (await request.json()) as Partial<Track>;
 
-    const track = tracks.get(id as string)
+    const track = tracks.get(id as string);
 
     if (!track) {
-      return new HttpResponse(null, { status: 404 })
+      return new HttpResponse(null, { status: 404 });
     }
 
     const updatedTrack = {
       ...track,
       ...body,
-    }
+    };
 
-    tracks.set(id as string, updatedTrack)
+    tracks.set(id as string, updatedTrack);
 
-    return HttpResponse.json(updatedTrack)
+    return HttpResponse.json(updatedTrack);
   }),
 
   http.delete('/api/tracks/:id', ({ params }) => {
-    const { id } = params
+    const { id } = params;
 
     if (!tracks.has(id as string)) {
-      return new HttpResponse(null, { status: 404 })
+      return new HttpResponse(null, { status: 404 });
     }
 
-    tracks.delete(id as string)
+    tracks.delete(id as string);
 
-    return new HttpResponse(null, { status: 204 })
+    return new HttpResponse(null, { status: 204 });
   }),
-]
+];

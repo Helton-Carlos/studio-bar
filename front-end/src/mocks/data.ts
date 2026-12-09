@@ -1,4 +1,4 @@
-﻿import type { Project, Track } from '@types/models'
+﻿import type { Project, Track } from '@/types/models';
 
 export const generateTrackColor = (): string => {
   const colors = [
@@ -18,9 +18,9 @@ export const generateTrackColor = (): string => {
     '#a855f7',
     '#d946ef',
     '#ec4899',
-  ]
-  return colors[Math.floor(Math.random() * colors.length)]
-}
+  ];
+  return colors[Math.floor(Math.random() * colors.length)];
+};
 
 export const mockProjects: Project[] = [
   {
@@ -41,7 +41,7 @@ export const mockProjects: Project[] = [
     duration: 240,
     trackIds: ['track-3'],
   },
-]
+];
 
 export const mockTracks: Map<string, Track> = new Map([
   [
@@ -95,4 +95,4 @@ export const mockTracks: Map<string, Track> = new Map([
       regions: [],
     },
   ],
-])
+]);

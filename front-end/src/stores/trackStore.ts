@@ -1,37 +1,41 @@
-﻿import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import type { Track, AudioRegion } from '@types/models'
-import { storageService } from '@services/StorageService'
-import { generateTrackColor } from '@mocks/data'
+﻿import { defineStore } from 'pinia';
+import { ref, computed } from 'vue';
+import type { Track, AudioRegion } from '@/types/models';
+import { storageService } from '@services/StorageService';
+import { generateTrackColor } from '@mocks/data';
 
 export const useTrackStore = defineStore('track', () => {
-  const tracks = ref<Map<string, Track>>(new Map())
-  const selectedTrackId = ref<string | null>(null)
-  const recordingTrackId = ref<string | null>(null)
+  const tracks = ref<Map<string, Track>>(new Map());
+  const selectedTrackId = ref<string | null>(null);
+  const recordingTrackId = ref<string | null>(null);
 
   const sortedTracks = computed(() => {
-    return Array.from(tracks.value.values()).sort((a, b) => a.order - b.order)
-  })
+    return Array.from(tracks.value.values()).sort((a, b) => a.order - b.order);
+  });
 
   const selectedTrack = computed(() => {
-    return selectedTrackId.value ? tracks.value.get(selectedTrackId.value) : null
-  })
+    return selectedTrackId.value
+      ? tracks.value.get(selectedTrackId.value)
+      : null;
+  });
 
   const recordingTrack = computed(() => {
-    return recordingTrackId.value ? tracks.value.get(recordingTrackId.value) : null
-  })
+    return recordingTrackId.value
+      ? tracks.value.get(recordingTrackId.value)
+      : null;
+  });
 
   const soloTracks = computed(() => {
-    return Array.from(tracks.value.values()).filter((t) => t.solo)
-  })
+    return Array.from(tracks.value.values()).filter((t) => t.solo);
+  });
 
-  const hasSoloTracks = computed(() => soloTracks.value.length > 0)
+  const hasSoloTracks = computed(() => soloTracks.value.length > 0);
 
   async function addTrack(projectId: string, name?: string): Promise<Track> {
     const newTrack: Track = {
-      id: +"	rack--"+,
+      id: `track-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
       projectId,
-      name: name || +"Track "+,
+      name: name || `Track ${tracks.value.size + 1}`,
       color: generateTrackColor(),
       audioBlob: null,
       audioBuffer: null,
@@ -41,129 +45,141 @@ export const useTrackStore = defineStore('track', () => {
       solo: false,
       order: tracks.value.size,
       regions: [],
-    }
+    };
 
-    tracks.value.set(newTrack.id, newTrack)
-    return newTrack
+    tracks.value.set(newTrack.id, newTrack);
+    return newTrack;
   }
 
   async function deleteTrack(id: string) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      await storageService.deleteTrackAudio(id)
-      tracks.value.delete(id)
-      
+      await storageService.deleteTrackAudio(id);
+      tracks.value.delete(id);
+
       if (selectedTrackId.value === id) {
-        selectedTrackId.value = null
+        selectedTrackId.value = null;
       }
       if (recordingTrackId.value === id) {
-        recordingTrackId.value = null
+        recordingTrackId.value = null;
       }
     }
   }
 
   function updateTrackName(id: string, name: string) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      track.name = name
+      track.name = name;
     }
   }
 
   function updateTrackVolume(id: string, volume: number) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      track.volume = Math.max(0, Math.min(100, volume))
+      track.volume = Math.max(0, Math.min(100, volume));
     }
   }
 
   function updateTrackPan(id: string, pan: number) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      track.pan = Math.max(-100, Math.min(100, pan))
+      track.pan = Math.max(-100, Math.min(100, pan));
     }
   }
 
   function toggleMute(id: string) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      track.mute = !track.mute
+      track.mute = !track.mute;
     }
   }
 
   function toggleSolo(id: string) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      track.solo = !track.solo
+      track.solo = !track.solo;
     }
   }
 
   function reorderTrack(id: string, newOrder: number) {
-    const track = tracks.value.get(id)
+    const track = tracks.value.get(id);
     if (track) {
-      const oldOrder = track.order
-      track.order = newOrder
+      const oldOrder = track.order;
+      track.order = newOrder;
 
       tracks.value.forEach((t) => {
         if (t.id !== id) {
-          if (oldOrder < newOrder && t.order > oldOrder && t.order <= newOrder) {
-            t.order--
-          } else if (oldOrder > newOrder && t.order >= newOrder && t.order < oldOrder) {
-            t.order++
+          if (
+            oldOrder < newOrder &&
+            t.order > oldOrder &&
+            t.order <= newOrder
+          ) {
+            t.order--;
+          } else if (
+            oldOrder > newOrder &&
+            t.order >= newOrder &&
+            t.order < oldOrder
+          ) {
+            t.order++;
           }
         }
-      })
+      });
     }
   }
 
-  async function setTrackAudio(id: string, audioBlob: Blob, audioBuffer: AudioBuffer) {
-    const track = tracks.value.get(id)
+  async function setTrackAudio(
+    id: string,
+    audioBlob: Blob,
+    audioBuffer: AudioBuffer,
+  ) {
+    const track = tracks.value.get(id);
     if (track) {
-      track.audioBlob = audioBlob
-      track.audioBuffer = audioBuffer
-      
-      await storageService.saveTrackAudio(id, audioBlob)
+      track.audioBlob = audioBlob;
+      track.audioBuffer = audioBuffer;
+
+      await storageService.saveTrackAudio(id, audioBlob);
     }
   }
 
   async function loadTrackAudio(id: string): Promise<Blob | null> {
-    return await storageService.loadTrackAudio(id)
+    return await storageService.loadTrackAudio(id);
   }
 
   function addRegion(trackId: string, startTime: number, endTime: number) {
-    const track = tracks.value.get(trackId)
+    const track = tracks.value.get(trackId);
     if (track) {
       const region: AudioRegion = {
-        id: +"egion-"+,
+        id: `region-${Date.now()}`,
         startTime,
         endTime,
         deleted: false,
-      }
-      track.regions.push(region)
+      };
+      track.regions.push(region);
     }
   }
 
   function deleteRegion(trackId: string, regionId: string) {
-    const track = tracks.value.get(trackId)
+    const track = tracks.value.get(trackId);
     if (track) {
-      const region = track.regions.find((r) => r.id === regionId)
+      const region = track.regions.find((r) => r.id === regionId);
       if (region) {
-        region.deleted = true
+        region.deleted = true;
       }
     }
   }
 
   function selectTrack(id: string | null) {
-    selectedTrackId.value = id
+    selectedTrackId.value = id;
   }
 
   function setRecordingTrack(id: string | null) {
-    recordingTrackId.value = id
+    recordingTrackId.value = id;
   }
 
   function clearTracks() {
-    tracks.value.clear()
-    selectedTrackId.value = null
-    recordingTrackId.value = null
+    tracks.value.clear();
+    selectedTrackId.value = null;
+    recordingTrackId.value = null;
   }
 
   return {
@@ -190,5 +206,5 @@ export const useTrackStore = defineStore('track', () => {
     selectTrack,
     setRecordingTrack,
     clearTracks,
-  }
-})
+  };
+});

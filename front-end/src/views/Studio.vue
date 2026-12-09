@@ -19,7 +19,7 @@
     <TransportBar />
 
     <main class="flex-1 overflow-auto">
-      <div class="relative min-w-[900px]">
+      <div class="relative min-w-225">
         <div
           class="sticky top-0 z-10 flex border-b border-base-300 bg-base-200"
         >

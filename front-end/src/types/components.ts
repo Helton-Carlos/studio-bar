@@ -40,10 +40,16 @@ export interface ClipPosition {
   width: number;
 }
 
-export interface OverviewClip extends ClipPosition {
+export interface OverviewLane {
   id: string;
+  name: string;
   color: string;
-  top: number;
+  tint: string;
+  buffer: AudioBuffer | null;
+  clip: ClipPosition | null;
+  recording: ClipPosition | null;
+  isDimmed: boolean;
+  isSelected: boolean;
 }
 
 export interface RulerMark {

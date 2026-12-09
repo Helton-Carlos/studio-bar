@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useTransportStore } from '@stores/transportStore';
 import { BEATS_PER_BAR, TRACK_HEADER_WIDTH } from '@/constants/timeline';
+import { formatClock } from '@/utils/time';
 import type { RulerMark } from '@/types/components';
 
 const MINOR_TICK_SECONDS = 5;
@@ -10,11 +11,6 @@ const MIN_BAR_LABEL_SECONDS = 10;
 const BAR_LABEL_STEPS = [1, 2, 4, 8, 16, 32];
 
 const transport = useTransportStore();
-
-function formatTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 const timeMarks = computed<RulerMark[]>(() => {
   const duration = transport.duration;
@@ -28,7 +24,7 @@ const timeMarks = computed<RulerMark[]>(() => {
       key: time,
       percent: (time / duration) * 100,
       major: isMajor,
-      label: isMajor ? formatTime(time) : '',
+      label: isMajor ? formatClock(time) : '',
     };
   });
 });

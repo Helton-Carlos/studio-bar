@@ -26,7 +26,7 @@ export const useTrackStore = defineStore('track', () => {
   const selectedTrackId = ref<string | null>(null);
   const recordingTrackId = ref<string | null>(null);
   const activeProjectId = ref<string | null>(null);
-  let recordingStartTime = 0;
+  const recordingStartTime = ref<number>(0);
   let isStartingRecording = false;
 
   function reportError(message: string) {
@@ -309,7 +309,7 @@ export const useTrackStore = defineStore('track', () => {
       isStartingRecording = false;
     }
 
-    recordingStartTime = transport.currentTime;
+    recordingStartTime.value = transport.currentTime;
     recordingTrackId.value = id;
     transport.play();
   }
@@ -337,7 +337,7 @@ export const useTrackStore = defineStore('track', () => {
       }
 
       const buffer = await audioEngine.decode(result.blob);
-      await setTrackAudio(id, result.blob, buffer, recordingStartTime);
+      await setTrackAudio(id, result.blob, buffer, recordingStartTime.value);
     } catch {
       reportError('Não foi possível salvar a gravação.');
     }
@@ -380,6 +380,7 @@ export const useTrackStore = defineStore('track', () => {
     tracks,
     selectedTrackId,
     recordingTrackId,
+    recordingStartTime,
     sortedTracks,
     selectedTrack,
     recordingTrack,

@@ -97,17 +97,17 @@ async function toggleRecord() {
         :style="{ backgroundColor: track.color }"
       ></div>
 
-      <div class="min-w-0 flex-1 space-y-1.5 p-2">
-        <div class="flex items-center gap-1">
+      <div class="min-w-0 flex-1 space-y-3.5 p-3.5">
+        <div class="flex items-center gap-2">
           <input
             type="text"
-            class="input input-ghost input-xs min-w-0 flex-1 font-semibold"
+            class="input input-ghost input-sm min-w-0 flex-1 font-semibold"
             :value="track.name"
             aria-label="Nome da faixa"
             @change="renameTrack"
           />
           <button
-            class="btn btn-ghost btn-xs px-1.5 text-base-content/50 hover:text-error"
+            class="btn btn-ghost btn-sm btn-square text-base-content/60 hover:text-error"
             aria-label="Excluir faixa"
             @click="trackStore.deleteTrack(track.id)"
           >
@@ -115,9 +115,9 @@ async function toggleRecord() {
           </button>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-2.5">
           <button
-            class="btn btn-circle btn-xs"
+            class="btn btn-circle btn-sm"
             :class="isRecording ? 'btn-error animate-pulse' : 'btn-neutral'"
             :disabled="isAnotherRecording"
             aria-label="REC - gravar nesta faixa"
@@ -131,7 +131,7 @@ async function toggleRecord() {
             />
           </button>
           <button
-            class="btn btn-xs w-7"
+            class="btn btn-sm w-10"
             :class="track.mute ? 'btn-warning' : 'btn-neutral'"
             aria-label="Mudo"
             @click="trackStore.toggleMute(track.id)"
@@ -139,7 +139,7 @@ async function toggleRecord() {
             M
           </button>
           <button
-            class="btn btn-xs w-7"
+            class="btn btn-sm w-10"
             :class="track.solo ? 'btn-success' : 'btn-neutral'"
             aria-label="Solo"
             @click="trackStore.toggleSolo(track.id)"
@@ -148,9 +148,9 @@ async function toggleRecord() {
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-5">
           <label
-            class="flex items-center gap-1 text-xs text-base-content/60"
+            class="flex items-center gap-2 text-xs text-base-content/60"
             :title="`Volume ${track.volume}`"
           >
             <Volume2 class="size-4.5 shrink-0" />
@@ -164,7 +164,7 @@ async function toggleRecord() {
             />
           </label>
           <label
-            class="flex items-center gap-1 text-xs text-base-content/60"
+            class="flex items-center gap-2 text-xs text-base-content/60"
             :title="`Pan ${panLabel}`"
           >
             <ArrowLeftRight class="size-4.5 shrink-0" />

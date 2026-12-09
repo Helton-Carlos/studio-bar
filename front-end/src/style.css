@@ -116,6 +116,21 @@
   padding-inline: 1.125rem;
 }
 
+.btn:not(:disabled):hover {
+  --btn-bg: color-mix(in oklab, var(--btn-color, var(--color-base-200)), #fff 20%);
+  --btn-border: color-mix(in oklab, var(--btn-bg), #fff 20%);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--btn-bg), #fff 25%);
+}
+
+.btn:not(:disabled):active {
+  --btn-bg: color-mix(in oklab, var(--btn-color, var(--color-base-200)), #fff 8%);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--btn-bg), #fff 15%);
+}
+
+.input-ghost:hover:not(:focus) {
+  background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
 body {
   margin: 0;
   font-family: Inter, sans-serif;

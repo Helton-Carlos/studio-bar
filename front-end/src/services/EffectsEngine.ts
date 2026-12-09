@@ -11,7 +11,26 @@ const CHORUS_RATE_HZ = 0.8;
 const DELAY_SECONDS = 0.35;
 const DELAY_FEEDBACK = 0.38;
 
+const BUTTERWORTH_RESONANCE_DB = -3.0103;
+const LOWCUT_MIN_HZ = 60;
+const LOWCUT_MAX_HZ = 260;
+const DEESSER_SPLIT_HZ = 6000;
+const DEESSER_ENVELOPE_HZ = 40;
+const DEESSER_CURVE_SAMPLES = 8192;
+const RECTIFIER_CURVE = new Float32Array([1, 0, 1]);
+
 const impulseResponses = new WeakMap<BaseAudioContext, AudioBuffer>();
+
+function createCrossoverFilter(
+  context: BaseAudioContext,
+  type: 'lowpass' | 'highpass',
+): BiquadFilterNode {
+  const filter = context.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = DEESSER_SPLIT_HZ;
+  filter.Q.value = BUTTERWORTH_RESONANCE_DB;
+  return filter;
+}
 
 function setParam(
   context: BaseAudioContext,
@@ -43,6 +62,20 @@ function getImpulseResponse(context: BaseAudioContext): AudioBuffer {
 
   impulseResponses.set(context, buffer);
   return buffer;
+}
+
+function createDeesserCurve(level: number) {
+  const threshold = Math.pow(10, (-10 - level * 40) / 20);
+  const ratio = 1 + level * 11;
+  const curve = new Float32Array(DEESSER_CURVE_SAMPLES);
+
+  for (let i = 0; i < curve.length; i++) {
+    const envelope = Math.max(0, (i / (curve.length - 1)) * 2 - 1);
+    curve[i] =
+      envelope <= threshold ? 1 : Math.pow(envelope / threshold, 1 / ratio - 1);
+  }
+
+  return curve;
 }
 
 function createDistortionCurve(level: number) {
@@ -94,7 +127,67 @@ function createUnit(context: BaseAudioContext, id: EffectId): EffectUnit {
 
   let apply: (effect: TrackEffect, immediate: boolean) => void;
 
-  if (id === 'compressor') {
+  if (id === 'lowcut') {
+    const filter = context.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.Q.value = BUTTERWORTH_RESONANCE_DB;
+    frame.input.connect(filter);
+    filter.connect(frame.wet);
+
+    apply = ({ enabled, amount }, immediate) => {
+      const level = amount / 100;
+      setParam(
+        context,
+        filter.frequency,
+        LOWCUT_MIN_HZ + level * (LOWCUT_MAX_HZ - LOWCUT_MIN_HZ),
+        immediate,
+      );
+      applyInsert(enabled, immediate);
+    };
+  } else if (id === 'deesser') {
+    const mixer = context.createGain();
+    const reducer = context.createGain();
+    const detectorGain = context.createGain();
+    const rectifier = context.createWaveShaper();
+    const envelope = context.createBiquadFilter();
+    const reduction = context.createWaveShaper();
+
+    reducer.gain.value = 0;
+    detectorGain.gain.value = Math.PI / 2;
+    rectifier.curve = RECTIFIER_CURVE;
+    envelope.type = 'lowpass';
+    envelope.frequency.value = DEESSER_ENVELOPE_HZ;
+    envelope.Q.value = BUTTERWORTH_RESONANCE_DB;
+
+    const lowStages = [
+      createCrossoverFilter(context, 'lowpass'),
+      createCrossoverFilter(context, 'lowpass'),
+    ];
+    const highStages = [
+      createCrossoverFilter(context, 'highpass'),
+      createCrossoverFilter(context, 'highpass'),
+    ];
+
+    frame.input.connect(lowStages[0]);
+    lowStages[0].connect(lowStages[1]);
+    lowStages[1].connect(mixer);
+
+    frame.input.connect(highStages[0]);
+    highStages[0].connect(highStages[1]);
+    highStages[1].connect(reducer);
+    highStages[1].connect(detectorGain);
+    detectorGain.connect(rectifier);
+    rectifier.connect(envelope);
+    envelope.connect(reduction);
+    reduction.connect(reducer.gain);
+    reducer.connect(mixer);
+    mixer.connect(frame.wet);
+
+    apply = ({ enabled, amount }, immediate) => {
+      reduction.curve = createDeesserCurve(amount / 100);
+      applyInsert(enabled, immediate);
+    };
+  } else if (id === 'compressor') {
     const compressor = context.createDynamicsCompressor();
     const makeup = context.createGain();
     compressor.knee.value = 20;

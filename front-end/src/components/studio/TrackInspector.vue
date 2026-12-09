@@ -44,7 +44,7 @@ function changeAmount(effectId: EffectId, event: Event) {
 <template>
   <aside
     v-if="track"
-    class="flex w-80 shrink-0 flex-col border-l border-base-300 bg-base-200"
+    class="flex w-88 shrink-0 flex-col border-l border-base-300 bg-base-200"
     aria-label="Painel da faixa"
   >
     <header class="flex items-start gap-3 border-b border-base-300 p-4">
@@ -65,8 +65,8 @@ function changeAmount(effectId: EffectId, event: Event) {
     </header>
 
     <p v-if="!instrument" class="p-4 text-sm text-base-content/60">
-      Escolha um instrumento no cartão da faixa para ver dicas de gravação e
-      os efeitos disponíveis.
+      Escolha um instrumento no cartão da faixa para ver dicas de gravação e os
+      efeitos disponíveis.
     </p>
 
     <div v-else class="flex-1 space-y-4 overflow-y-auto p-4">

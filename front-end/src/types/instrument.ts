@@ -2,10 +2,13 @@ export type InstrumentId =
   | 'electric-guitar'
   | 'acoustic-guitar'
   | 'keyboard'
-  | 'drums';
+  | 'drums'
+  | 'voice';
 
 export type EffectId =
+  | 'lowcut'
   | 'compressor'
+  | 'deesser'
   | 'equalizer'
   | 'distortion'
   | 'chorus'

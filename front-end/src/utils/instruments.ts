@@ -1,5 +1,5 @@
 import type { Component } from 'vue';
-import { Drum, Guitar, Mic, Piano } from '@lucide/vue';
+import { Drum, Guitar, Mic, MicVocal, Piano } from '@lucide/vue';
 import { EFFECTS, INSTRUMENTS } from '@/constants/instruments';
 import type { InstrumentId, TrackEffect } from '@/types/instrument';
 
@@ -8,6 +8,7 @@ export const INSTRUMENT_ICONS: Record<InstrumentId, Component> = {
   'acoustic-guitar': Guitar,
   keyboard: Piano,
   drums: Drum,
+  voice: MicVocal,
 };
 
 export const NO_INSTRUMENT_ICON: Component = Mic;
@@ -39,9 +40,7 @@ export function applyRecommendedEffects(
     return {
       ...effect,
       enabled: isRecommended,
-      amount: isRecommended
-        ? EFFECTS[effect.id].defaultAmount
-        : effect.amount,
+      amount: isRecommended ? EFFECTS[effect.id].defaultAmount : effect.amount,
     };
   });
 }

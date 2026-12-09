@@ -6,7 +6,9 @@ import type {
 } from '@/types/instrument';
 
 export const EFFECT_ORDER: EffectId[] = [
+  'lowcut',
   'compressor',
+  'deesser',
   'distortion',
   'equalizer',
   'chorus',
@@ -15,10 +17,25 @@ export const EFFECT_ORDER: EffectId[] = [
 ];
 
 export const EFFECTS: Record<EffectId, EffectDefinition> = {
+  lowcut: {
+    id: 'lowcut',
+    label: 'Corte de graves',
+    description:
+      'Remove o ronco grave de fundo e os estouros de "p" e "b" no microfone.',
+    defaultAmount: 40,
+  },
+  deesser: {
+    id: 'deesser',
+    label: 'De-esser',
+    description:
+      'Suaviza o chiado dos "s" e "ch" sem escurecer o resto da voz.',
+    defaultAmount: 40,
+  },
   compressor: {
     id: 'compressor',
     label: 'Compressor',
-    description: 'Nivela o volume: reduz os picos e deixa o som mais constante.',
+    description:
+      'Nivela o volume: reduz os picos e deixa o som mais constante.',
     defaultAmount: 40,
   },
   distortion: {
@@ -89,6 +106,21 @@ export const INSTRUMENTS: Record<InstrumentId, InstrumentDefinition> = {
     effects: ['compressor', 'equalizer', 'reverb'],
     recommended: ['compressor', 'equalizer'],
   },
+  voice: {
+    id: 'voice',
+    label: 'Voz',
+    tip: 'Fique a uns 15 a 20 cm do microfone, de preferência com um filtro anti-pop (ou uma meia fina esticada) na frente. Grave num cômodo com tecidos, como sofá e cortinas, longe de paredes lisas, para reduzir o eco. Confira se o medidor não chega no máximo nas notas fortes.',
+    effects: [
+      'lowcut',
+      'compressor',
+      'deesser',
+      'equalizer',
+      'delay',
+      'reverb',
+    ],
+    recommended: ['lowcut', 'compressor', 'deesser', 'reverb'],
+  },
 };
 
-export const INSTRUMENT_LIST: InstrumentDefinition[] = Object.values(INSTRUMENTS);
+export const INSTRUMENT_LIST: InstrumentDefinition[] =
+  Object.values(INSTRUMENTS);

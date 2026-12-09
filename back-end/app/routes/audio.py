@@ -11,8 +11,8 @@ from app.core.errors import (
 )
 from app.core.dependencies import DbDep, SettingsDep, StorageDep
 from app.modules.auth.dependencies import CurrentUser
-from app.deps import get_owned_track
-from app.schemas import TrackOut
+from app.modules.tracks.dependencies import TrackServiceDep
+from app.modules.tracks.schemas import TrackOut
 from app.modules.audio.sniffing import ALLOWED_CONTENT_TYPES, HEADER_BYTES, normalize_declared_type, sniff_content_type
 
 router = APIRouter(tags=["audio"])
@@ -27,11 +27,12 @@ async def upload_audio(
     track_id: str,
     request: Request,
     user: CurrentUser,
+    tracks: TrackServiceDep,
     db: DbDep,
     storage: StorageDep,
     settings: SettingsDep,
 ) -> TrackOut:
-    track = get_owned_track(db, user, track_id)
+    track = tracks.get(user, track_id)
     declared = normalize_declared_type(request.headers.get("content-type"))
     if declared not in ALLOWED_CONTENT_TYPES:
         raise UnsupportedMediaTypeError("Unsupported audio type")
@@ -68,8 +69,8 @@ async def upload_audio(
 
 
 @router.get("/tracks/{track_id}/audio")
-def download_audio(track_id: str, user: CurrentUser, db: DbDep, storage: StorageDep) -> FileResponse:
-    track = get_owned_track(db, user, track_id)
+def download_audio(track_id: str, user: CurrentUser, tracks: TrackServiceDep, db: DbDep, storage: StorageDep) -> FileResponse:
+    track = tracks.get(user, track_id)
     if not track.has_audio or not storage.exists(user.id, track.id):
         raise NotFoundError("Audio not found")
     return FileResponse(
@@ -80,8 +81,8 @@ def download_audio(track_id: str, user: CurrentUser, db: DbDep, storage: Storage
 
 
 @router.delete("/tracks/{track_id}/audio", status_code=status.HTTP_204_NO_CONTENT)
-def delete_audio(track_id: str, user: CurrentUser, db: DbDep, storage: StorageDep) -> Response:
-    track = get_owned_track(db, user, track_id)
+def delete_audio(track_id: str, user: CurrentUser, tracks: TrackServiceDep, db: DbDep, storage: StorageDep) -> Response:
+    track = tracks.get(user, track_id)
     storage.delete(user.id, track.id)
     track.audio_size = None
     track.audio_content_type = None

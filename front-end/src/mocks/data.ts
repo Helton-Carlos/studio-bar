@@ -1,27 +1,27 @@
-﻿import type { Project, Track } from '../types/models'
-// Generate random color for tracks
+﻿import type { Project, Track } from '@types/models'
+
 export const generateTrackColor = (): string => {
   const colors = [
-    '#ef4444', // red
-    '#f97316', // orange
-    '#f59e0b', // amber
-    '#eab308', // yellow
-    '#84cc16', // lime
-    '#22c55e', // green
-    '#10b981', // emerald
-    '#14b8a6', // teal
-    '#06b6d4', // cyan
-    '#0ea5e9', // sky
-    '#3b82f6', // blue
-    '#6366f1', // indigo
-    '#8b5cf6', // violet
-    '#a855f7', // purple
-    '#d946ef', // fuchsia
-    '#ec4899', // pink
+    '#ef4444',
+    '#f97316',
+    '#f59e0b',
+    '#eab308',
+    '#84cc16',
+    '#22c55e',
+    '#10b981',
+    '#14b8a6',
+    '#06b6d4',
+    '#0ea5e9',
+    '#3b82f6',
+    '#6366f1',
+    '#8b5cf6',
+    '#a855f7',
+    '#d946ef',
+    '#ec4899',
   ]
   return colors[Math.floor(Math.random() * colors.length)]
 }
-// Mock projects
+
 export const mockProjects: Project[] = [
   {
     id: '1',
@@ -42,7 +42,7 @@ export const mockProjects: Project[] = [
     trackIds: ['track-3'],
   },
 ]
-// Mock tracks
+
 export const mockTracks: Map<string, Track> = new Map([
   [
     'track-1',

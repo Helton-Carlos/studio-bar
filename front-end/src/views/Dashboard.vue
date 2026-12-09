@@ -117,7 +117,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useProjectStore } from '../stores/projectStore'
+import { useProjectStore } from '@stores/projectStore'
 import { storeToRefs } from 'pinia'
 
 const projectStore = useProjectStore()

@@ -1,7 +1,7 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Project } from '../types/models'
-import { storageService } from '../services/StorageService'
+import type { Project } from '@types/models'
+import { storageService } from '@services/StorageService'
 
 export const useProjectStore = defineStore('project', () => {
   const projects = ref<Project[]>([])

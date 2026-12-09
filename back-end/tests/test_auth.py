@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.core.config import Settings
 from app.main import create_app
 from tests.conftest import PASSWORD, register_and_login
 

@@ -3,8 +3,8 @@ from collections.abc import Awaitable, Callable
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import Settings
-from app.database import Base, build_engine, build_session_factory
+from app.core.config import Settings
+from app.core.database import Base, build_engine, build_session_factory
 from app.routes import audio, auth, health, projects, tracks
 from app.storage import AudioStorage
 

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
+from app.core.config import Settings
 from app.storage import normalize_declared_type, sniff_content_type
 from tests.conftest import WAV_BYTES, WEBM_BYTES
 

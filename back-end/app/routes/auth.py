@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from app.deps import CurrentUser, DbDep, SettingsDep
 from app.models import User
 from app.schemas import RegisterRequest, TokenOut, UserOut
-from app.security import create_access_token, hash_password, verify_dummy, verify_password
+from app.core.security import create_access_token, hash_password, verify_dummy, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

@@ -5,9 +5,9 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.core.config import Settings
 from app.models import Project, Track, User
-from app.security import decode_access_token
+from app.core.security import decode_access_token
 from app.storage import AudioStorage
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")

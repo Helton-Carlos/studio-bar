@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { ArrowLeft, AudioLines, Download, Layers, Plus } from '@lucide/vue';
+import EditToolbar from '@/components/studio/EditToolbar.vue';
 import ExportModal from '@/components/studio/ExportModal.vue';
 import OverviewBar from '@/components/studio/OverviewBar.vue';
 import TimelineRuler from '@/components/studio/TimelineRuler.vue';
@@ -11,6 +12,9 @@ import TrackRow from '@/components/studio/TrackRow.vue';
 import TransportBar from '@/components/studio/TransportBar.vue';
 import { useTransportClock } from '@/composables/useTransportClock';
 import { useAudioPlayback } from '@/composables/useAudioPlayback';
+import { useEditShortcuts } from '@/composables/useEditShortcuts';
+import { useTimelineZoom } from '@/composables/useTimelineZoom';
+import { useTimelineStore } from '@stores/timelineStore';
 import { useProjectStore } from '@stores/projectStore';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
@@ -29,18 +33,28 @@ const transport = useTransportStore();
 const { currentProject: project } = storeToRefs(projectStore);
 const { sortedTracks } = storeToRefs(trackStore);
 
+const timeline = useTimelineStore();
+
 const isReady = ref<boolean>(false);
 const showExportModal = ref<boolean>(false);
+const timelineContainer = ref<HTMLElement | null>(null);
 
 useTransportClock();
 useAudioPlayback();
+useTimelineZoom(timelineContainer);
+useEditShortcuts();
+
+const contentWidth = computed(
+  () => `calc(${TRACK_HEADER_WIDTH} + ${timeline.laneWidth}px)`,
+);
 
 const canAddTrack = computed(() => sortedTracks.value.length < MAX_TRACKS);
 
 const canExport = computed(
   () =>
-    sortedTracks.value.some((track) => track.audioBuffer) &&
-    trackStore.recordingTrackId === null,
+    sortedTracks.value.some(
+      (track) => track.audioBuffer && track.clips.length > 0,
+    ) && trackStore.recordingTrackId === null,
 );
 
 const playheadLeft = computed(
@@ -141,11 +155,13 @@ async function addTrack() {
         <Layers class="size-4.5" />
         Faixas {{ sortedTracks.length }}/{{ MAX_TRACKS }}
       </span>
+      <span class="flex-1"></span>
+      <EditToolbar />
     </div>
 
     <div class="flex min-h-0 flex-1">
-      <main class="min-w-0 flex-1 overflow-auto">
-        <div class="relative min-w-225">
+      <main ref="timelineContainer" class="min-w-0 flex-1 overflow-auto">
+        <div class="relative min-w-full" :style="{ width: contentWidth }">
           <TimelineRuler />
 
           <TrackRow

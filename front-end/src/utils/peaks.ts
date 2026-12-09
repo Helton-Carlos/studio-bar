@@ -1,24 +1,35 @@
 const SAMPLES_PER_BLOCK_TARGET = 50;
 
-const cache = new WeakMap<AudioBuffer, Map<number, Float32Array>>();
+const cache = new WeakMap<AudioBuffer, Map<string, Float32Array>>();
 
-export function getPeaks(buffer: AudioBuffer, columns: number): Float32Array {
-  let byColumns = cache.get(buffer);
-  if (!byColumns) {
-    byColumns = new Map();
-    cache.set(buffer, byColumns);
+export function getPeaks(
+  buffer: AudioBuffer,
+  columns: number,
+  startSeconds = 0,
+  endSeconds = buffer.duration,
+): Float32Array {
+  let byRange = cache.get(buffer);
+  if (!byRange) {
+    byRange = new Map();
+    cache.set(buffer, byRange);
   }
 
-  const cached = byColumns.get(columns);
+  const key = `${columns}:${startSeconds.toFixed(4)}:${endSeconds.toFixed(4)}`;
+  const cached = byRange.get(key);
   if (cached) return cached;
 
   const samples = buffer.getChannelData(0);
-  const blockSize = Math.max(1, Math.floor(samples.length / columns));
+  const from = Math.max(0, Math.floor(startSeconds * buffer.sampleRate));
+  const to = Math.min(
+    samples.length,
+    Math.floor(endSeconds * buffer.sampleRate),
+  );
+  const blockSize = Math.max(1, Math.floor((to - from) / columns));
   const stride = Math.max(1, Math.floor(blockSize / SAMPLES_PER_BLOCK_TARGET));
   const peaks = new Float32Array(columns * 2);
 
   for (let x = 0; x < columns; x++) {
-    const start = x * blockSize;
+    const start = from + x * blockSize;
     let min = 0;
     let max = 0;
 
@@ -32,6 +43,6 @@ export function getPeaks(buffer: AudioBuffer, columns: number): Float32Array {
     peaks[x * 2 + 1] = max;
   }
 
-  byColumns.set(columns, peaks);
+  byRange.set(key, peaks);
   return peaks;
 }

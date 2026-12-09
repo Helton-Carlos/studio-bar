@@ -38,7 +38,7 @@ export const trackHandlers = [
       effects: [],
       audioBlob: null,
       audioBuffer: null,
-      startTime: 0,
+      clips: [],
       volume: 80,
       pan: 0,
       mute: false,

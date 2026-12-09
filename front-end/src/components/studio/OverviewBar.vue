@@ -14,14 +14,26 @@ import {
 } from '@/constants/timeline';
 import { getTrackMix } from '@/utils/mix';
 import { formatClock } from '@/utils/time';
-import { getClipPosition } from '@/utils/timeline';
+import { getClipViews } from '@/utils/timeline';
+import { useTimelineStore } from '@stores/timelineStore';
 import type { OverviewLane, RulerMark } from '@/types/components';
 
+const OVERVIEW_WAVEFORM_COLUMNS = 400;
 const SCALE_MINOR_SECONDS = 10;
 const SCALE_MAJOR_SECONDS = 30;
 
 const trackStore = useTrackStore();
 const transport = useTransportStore();
+const timeline = useTimelineStore();
+
+const viewport = computed(() => {
+  if (timeline.zoom <= 1 || timeline.laneWidth === 0) return null;
+
+  return {
+    left: (timeline.scrollLeft / timeline.laneWidth) * 100,
+    width: (timeline.viewportWidth / timeline.laneWidth) * 100,
+  };
+});
 
 const isCollapsed = ref<boolean>(false);
 const isScrubbing = ref<boolean>(false);
@@ -54,7 +66,7 @@ const lanes = computed<OverviewLane[]>(() => {
       color: track.color,
       tint: `color-mix(in srgb, ${track.color} ${OVERVIEW_TINT_PERCENT}%, transparent)`,
       buffer: track.audioBuffer,
-      clip: getClipPosition(track, duration),
+      clips: getClipViews(track, duration),
       recording:
         isRecording && duration > 0
           ? {
@@ -247,17 +259,26 @@ function onKeydown(event: KeyboardEvent) {
               :style="{ backgroundColor: lane.tint }"
             ></div>
 
-            <div
-              v-if="lane.buffer && lane.clip"
-              class="absolute inset-y-0.5 overflow-hidden rounded-sm"
-              :style="{
-                left: `${lane.clip.left}%`,
-                width: `${lane.clip.width}%`,
-                backgroundColor: lane.color,
-              }"
-            >
-              <Waveform :buffer="lane.buffer" color="rgba(255,255,255,0.85)" />
-            </div>
+            <template v-if="lane.buffer">
+              <div
+                v-for="clip in lane.clips"
+                :key="clip.id"
+                class="absolute inset-y-0.5 overflow-hidden rounded-sm"
+                :style="{
+                  left: `${clip.left}%`,
+                  width: `${clip.width}%`,
+                  backgroundColor: lane.color,
+                }"
+              >
+                <Waveform
+                  :buffer="lane.buffer"
+                  color="rgba(255,255,255,0.85)"
+                  :start="clip.sourceStart"
+                  :end="clip.sourceEnd"
+                  :columns="OVERVIEW_WAVEFORM_COLUMNS"
+                />
+              </div>
+            </template>
 
             <div
               v-if="lane.recording"
@@ -272,6 +293,16 @@ function onKeydown(event: KeyboardEvent) {
           <div
             class="pointer-events-none absolute inset-y-0 left-0 bg-primary/10"
             :style="{ width: `${transport.progress}%` }"
+          ></div>
+
+          <div
+            v-if="viewport"
+            class="pointer-events-none absolute inset-y-0 rounded-sm border-2 border-primary/70 bg-primary/10"
+            :style="{
+              left: `${viewport.left}%`,
+              width: `${viewport.width}%`,
+            }"
+            aria-hidden="true"
           ></div>
 
           <div

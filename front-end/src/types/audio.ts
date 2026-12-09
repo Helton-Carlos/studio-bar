@@ -14,8 +14,13 @@ export interface EffectChain {
   dispose(): void;
 }
 
+export interface ScheduledClips {
+  sources: AudioBufferSourceNode[];
+  fades: GainNode[];
+}
+
 export interface PlayingTrack {
-  source: AudioBufferSourceNode;
+  scheduled: ScheduledClips;
   chain: EffectChain;
   gain: GainNode;
   panner: StereoPannerNode;

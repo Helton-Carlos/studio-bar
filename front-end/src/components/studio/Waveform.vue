@@ -3,7 +3,13 @@ import { onMounted, ref, watch } from 'vue';
 import { getPeaks } from '@/utils/peaks';
 import type { WaveformProps } from '@/types/components';
 
-const props = defineProps<WaveformProps>();
+const DEFAULT_COLUMNS = 800;
+
+const props = withDefaults(defineProps<WaveformProps>(), {
+  start: 0,
+  end: undefined,
+  columns: DEFAULT_COLUMNS,
+});
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 
@@ -13,7 +19,12 @@ function draw() {
   if (!element || !context) return;
 
   const { width, height } = element;
-  const peaks = getPeaks(props.buffer, width);
+  const peaks = getPeaks(
+    props.buffer,
+    width,
+    props.start,
+    props.end ?? props.buffer.duration,
+  );
   const middle = height / 2;
 
   context.clearRect(0, 0, width, height);
@@ -27,9 +38,13 @@ function draw() {
 }
 
 onMounted(draw);
-watch(() => [props.buffer, props.color], draw);
+watch(
+  () => [props.buffer, props.color, props.start, props.end, props.columns],
+  draw,
+  { flush: 'post' },
+);
 </script>
 
 <template>
-  <canvas ref="canvas" class="size-full" width="800" height="100"></canvas>
+  <canvas ref="canvas" class="size-full" :width="columns" height="100"></canvas>
 </template>

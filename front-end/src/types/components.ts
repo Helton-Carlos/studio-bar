@@ -33,11 +33,20 @@ export interface ExportModalProps {
 export interface WaveformProps {
   buffer: AudioBuffer;
   color: string;
+  start?: number;
+  end?: number;
+  columns?: number;
 }
 
 export interface ClipPosition {
   left: number;
   width: number;
+}
+
+export interface ClipView extends ClipPosition {
+  id: string;
+  sourceStart: number;
+  sourceEnd: number;
 }
 
 export interface OverviewLane {
@@ -46,7 +55,7 @@ export interface OverviewLane {
   color: string;
   tint: string;
   buffer: AudioBuffer | null;
-  clip: ClipPosition | null;
+  clips: ClipView[];
   recording: ClipPosition | null;
   isDimmed: boolean;
   isSelected: boolean;

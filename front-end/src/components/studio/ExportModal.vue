@@ -30,7 +30,9 @@ const audibleCount = computed(
 );
 
 const recordedCount = computed(
-  () => props.tracks.filter((track) => track.audioBuffer).length,
+  () =>
+    props.tracks.filter((track) => track.audioBuffer && track.clips.length > 0)
+      .length,
 );
 
 const fileName = computed(() =>
@@ -43,7 +45,10 @@ const durationLabel = computed(() => {
 });
 
 const sizeLabel = computed(() => {
-  const bytes = exportService.estimateSizeInBytes(duration.value, options.value);
+  const bytes = exportService.estimateSizeInBytes(
+    duration.value,
+    options.value,
+  );
   const megabytes = bytes / (1024 * 1024);
   return `${megabytes.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
 });

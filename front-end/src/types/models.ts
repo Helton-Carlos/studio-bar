@@ -19,13 +19,20 @@ export interface Track {
   effects: TrackEffect[];
   audioBlob: Blob | null;
   audioBuffer: AudioBuffer | null;
-  startTime: number;
+  clips: TrackClip[];
   volume: number;
   pan: number;
   mute: boolean;
   solo: boolean;
   order: number;
   regions: AudioRegion[];
+}
+
+export interface TrackClip {
+  id: string;
+  sourceStart: number;
+  sourceEnd: number;
+  start: number;
 }
 
 export type StoredTrack = Omit<Track, 'audioBlob' | 'audioBuffer'>;

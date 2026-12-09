@@ -7,10 +7,14 @@ import { useDialogStore } from '@stores/dialogStore';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
 import { INSTRUMENT_LIST } from '@/constants/instruments';
-import { TRACK_HEADER_WIDTH } from '@/constants/timeline';
-import { getClipPosition } from '@/utils/timeline';
+import { useTimelineStore } from '@stores/timelineStore';
+import {
+  TRACK_HEADER_WIDTH,
+  WAVEFORM_COLUMN_TIERS,
+} from '@/constants/timeline';
+import { getClipViews } from '@/utils/timeline';
 import { INSTRUMENT_ICONS, NO_INSTRUMENT_ICON } from '@/utils/instruments';
-import type { TrackRowProps } from '@/types/components';
+import type { ClipView, TrackRowProps } from '@/types/components';
 import type { InstrumentId } from '@/types/instrument';
 
 const METER_GAIN = 200;
@@ -21,6 +25,7 @@ const props = defineProps<TrackRowProps>();
 const trackStore = useTrackStore();
 const transport = useTransportStore();
 const dialogStore = useDialogStore();
+const timeline = useTimelineStore();
 
 const isRecording = computed(
   () => trackStore.recordingTrackId === props.track.id,
@@ -57,7 +62,33 @@ const laneTint = computed(
     `color-mix(in srgb, ${props.track.color} ${LANE_TINT_PERCENT}%, transparent)`,
 );
 
-const clip = computed(() => getClipPosition(props.track, transport.duration));
+const clipViews = computed(() => getClipViews(props.track, transport.duration));
+
+function isClipSelected(clipId: string): boolean {
+  return isSelected.value && trackStore.selectedClipId === clipId;
+}
+
+function columnsFor(view: ClipView): number {
+  const pixels = (view.width / 100) * timeline.laneWidth;
+  return (
+    WAVEFORM_COLUMN_TIERS.find((tier) => tier >= pixels) ??
+    WAVEFORM_COLUMN_TIERS[WAVEFORM_COLUMN_TIERS.length - 1]
+  );
+}
+
+function onLaneClick(event: MouseEvent) {
+  if (trackStore.recordingTrackId !== null) return;
+
+  const lane = event.currentTarget as HTMLElement;
+  const bounds = lane.getBoundingClientRect();
+  const fraction = (event.clientX - bounds.left) / bounds.width;
+  transport.seek(Math.min(1, Math.max(0, fraction)) * transport.duration);
+
+  const clipId =
+    (event.target as HTMLElement).closest<HTMLElement>('[data-clip-id]')
+      ?.dataset.clipId ?? null;
+  trackStore.selectClip(props.track.id, clipId);
+}
 
 function renameTrack(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -110,7 +141,7 @@ async function toggleRecord() {
 <template>
   <div class="flex border-b border-base-300">
     <div
-      class="flex shrink-0 border-r border-base-300 bg-base-200"
+      class="sticky left-0 z-30 flex shrink-0 border-r border-base-300 bg-base-200"
       :class="{ 'ring-2 ring-inset ring-primary/60': isSelected }"
       :style="{ width: TRACK_HEADER_WIDTH }"
       @click="trackStore.selectTrack(track.id)"
@@ -226,29 +257,48 @@ async function toggleRecord() {
       </div>
     </div>
 
-    <div class="relative min-h-20 flex-1 bg-base-100">
+    <div
+      class="relative min-h-20 flex-1 bg-base-100"
+      :class="isRecording ? 'cursor-default' : 'cursor-pointer'"
+      @click="onLaneClick"
+    >
       <div
         class="absolute inset-0"
         :style="{ backgroundColor: laneTint }"
       ></div>
       <div v-if="isRecording" class="absolute inset-0 bg-error/15"></div>
 
-      <div
-        v-if="track.audioBuffer && clip"
-        class="absolute inset-y-1 overflow-hidden rounded-sm border border-black/30"
-        :style="{
-          left: `${clip.left}%`,
-          width: `${clip.width}%`,
-          backgroundColor: track.color,
-        }"
-      >
-        <span
-          class="absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1.5 text-xs text-white"
+      <template v-if="track.audioBuffer">
+        <div
+          v-for="view in clipViews"
+          :key="view.id"
+          :data-clip-id="view.id"
+          class="absolute inset-y-1 overflow-hidden rounded-sm border"
+          :class="
+            isClipSelected(view.id)
+              ? 'z-10 border-white ring-2 ring-white/70'
+              : 'border-black/30'
+          "
+          :style="{
+            left: `${view.left}%`,
+            width: `${view.width}%`,
+            backgroundColor: track.color,
+          }"
         >
-          {{ track.name }}
-        </span>
-        <Waveform :buffer="track.audioBuffer" color="rgba(255,255,255,0.85)" />
-      </div>
+          <span
+            class="pointer-events-none absolute left-1 top-0.5 z-10 max-w-full truncate rounded-sm bg-black/40 px-1.5 text-xs text-white"
+          >
+            {{ track.name }}
+          </span>
+          <Waveform
+            :buffer="track.audioBuffer"
+            color="rgba(255,255,255,0.85)"
+            :start="view.sourceStart"
+            :end="view.sourceEnd"
+            :columns="columnsFor(view)"
+          />
+        </div>
+      </template>
 
       <div
         v-if="isRecording"
@@ -267,9 +317,15 @@ async function toggleRecord() {
       </div>
       <div
         v-else-if="!track.audioBuffer"
-        class="absolute inset-0 flex items-center justify-center text-xs text-base-content/30"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-base-content/30"
       >
         Faixa vazia. Clique no botão vermelho para gravar.
+      </div>
+      <div
+        v-else-if="clipViews.length === 0"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-base-content/40"
+      >
+        Todos os trechos foram removidos. Use Ctrl+Z para desfazer.
       </div>
     </div>
   </div>

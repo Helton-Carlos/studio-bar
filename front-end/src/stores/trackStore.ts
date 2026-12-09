@@ -1,7 +1,21 @@
 ﻿import { defineStore } from 'pinia';
 import { ref, computed, markRaw } from 'vue';
 import { StudioError } from '@/types/models';
-import type { Track, AudioRegion, StoredTrack } from '@/types/models';
+import type {
+  Track,
+  TrackClip,
+  AudioRegion,
+  StoredTrack,
+} from '@/types/models';
+import type { ClipSnapshot } from '@/types/timeline';
+import { MAX_HISTORY } from '@/constants/timeline';
+import {
+  cloneClips,
+  createClipId,
+  findClipAt,
+  removeClip,
+  splitClip,
+} from '@/utils/clips';
 import { storageService } from '@services/StorageService';
 import { audioEngine } from '@services/AudioEngine';
 import {
@@ -27,6 +41,10 @@ export const useTrackStore = defineStore('track', () => {
   const recordingTrackId = ref<string | null>(null);
   const activeProjectId = ref<string | null>(null);
   const recordingStartTime = ref<number>(0);
+  const selectedClipId = ref<string | null>(null);
+  const rippleDelete = ref<boolean>(false);
+  const undoStack = ref<ClipSnapshot[]>([]);
+  const redoStack = ref<ClipSnapshot[]>([]);
   let isStartingRecording = false;
 
   function reportError(message: string) {
@@ -68,7 +86,7 @@ export const useTrackStore = defineStore('track', () => {
       color: track.color,
       instrument: track.instrument,
       effects: track.effects.map((effect) => ({ ...effect })),
-      startTime: track.startTime,
+      clips: cloneClips(track.clips),
       volume: track.volume,
       pan: track.pan,
       mute: track.mute,
@@ -90,7 +108,16 @@ export const useTrackStore = defineStore('track', () => {
     }
   }
 
-  async function restoreTrackAudio(id: string) {
+  function createFullClip(buffer: AudioBuffer, start: number): TrackClip {
+    return {
+      id: createClipId(),
+      sourceStart: 0,
+      sourceEnd: buffer.duration,
+      start,
+    };
+  }
+
+  async function restoreTrackAudio(id: string, legacyStart?: number) {
     try {
       const blob = await storageService.loadTrackAudio(id);
       if (!blob) return;
@@ -100,6 +127,9 @@ export const useTrackStore = defineStore('track', () => {
       if (track) {
         track.audioBlob = markRaw(blob);
         track.audioBuffer = markRaw(buffer);
+        if (legacyStart !== undefined) {
+          track.clips = [createFullClip(buffer, legacyStart)];
+        }
       }
     } catch {
       reportError('Não foi possível carregar o áudio de uma faixa.');
@@ -116,16 +146,32 @@ export const useTrackStore = defineStore('track', () => {
       return;
     }
 
+    const legacyStarts = new Map<string, number>();
+
     for (const item of stored) {
+      if (item.clips === undefined) {
+        legacyStarts.set(
+          item.id,
+          (item as { startTime?: number }).startTime ?? 0,
+        );
+      }
+
       tracks.value.set(item.id, {
         ...item,
         instrument: item.instrument ?? null,
         effects: item.effects ?? [],
+        clips: item.clips ?? [],
         audioBlob: null,
         audioBuffer: null,
       });
     }
-    await Promise.all(stored.map((item) => restoreTrackAudio(item.id)));
+
+    await Promise.all(
+      stored.map((item) =>
+        restoreTrackAudio(item.id, legacyStarts.get(item.id)),
+      ),
+    );
+    if (legacyStarts.size > 0) await persistTracks();
   }
 
   async function addTrack(projectId: string, name?: string): Promise<Track> {
@@ -138,7 +184,7 @@ export const useTrackStore = defineStore('track', () => {
       effects: [],
       audioBlob: null,
       audioBuffer: null,
-      startTime: 0,
+      clips: [],
       volume: 80,
       pan: 0,
       mute: false,
@@ -160,9 +206,11 @@ export const useTrackStore = defineStore('track', () => {
     if (tracks.value.has(id)) {
       await storageService.deleteTrackAudio(id);
       tracks.value.delete(id);
+      clearHistory();
 
       if (selectedTrackId.value === id) {
         selectedTrackId.value = null;
+        selectedClipId.value = null;
       }
       await persistTracks();
     }
@@ -283,7 +331,9 @@ export const useTrackStore = defineStore('track', () => {
 
     track.audioBlob = markRaw(audioBlob);
     track.audioBuffer = markRaw(audioBuffer);
-    track.startTime = startTime;
+    track.clips = [createFullClip(audioBuffer, startTime)];
+    selectedClipId.value = null;
+    clearHistory();
 
     await storageService.saveTrackAudio(id, audioBlob);
     await persistTracks();
@@ -368,12 +418,124 @@ export const useTrackStore = defineStore('track', () => {
 
   function selectTrack(id: string | null) {
     selectedTrackId.value = id;
+    selectedClipId.value = null;
+  }
+
+  function selectClip(trackId: string, clipId: string | null) {
+    selectedTrackId.value = trackId;
+    selectedClipId.value = clipId;
+  }
+
+  function takeSnapshot(): ClipSnapshot {
+    const snapshot: ClipSnapshot = {};
+    for (const track of tracks.value.values()) {
+      snapshot[track.id] = cloneClips(track.clips);
+    }
+    return snapshot;
+  }
+
+  function restoreSnapshot(snapshot: ClipSnapshot) {
+    for (const [trackId, clips] of Object.entries(snapshot)) {
+      const track = tracks.value.get(trackId);
+      if (track) track.clips = cloneClips(clips);
+    }
+    selectedClipId.value = null;
+    persistTracks();
+  }
+
+  function recordEdit() {
+    undoStack.value.push(takeSnapshot());
+    if (undoStack.value.length > MAX_HISTORY) undoStack.value.shift();
+    redoStack.value = [];
+  }
+
+  function clearHistory() {
+    undoStack.value = [];
+    redoStack.value = [];
+  }
+
+  function undo() {
+    const snapshot = undoStack.value.pop();
+    if (!snapshot) return;
+
+    redoStack.value.push(takeSnapshot());
+    restoreSnapshot(snapshot);
+  }
+
+  function redo() {
+    const snapshot = redoStack.value.pop();
+    if (!snapshot) return;
+
+    undoStack.value.push(takeSnapshot());
+    restoreSnapshot(snapshot);
+  }
+
+  function getClipToSplit(): { track: Track; clip: TrackClip } | null {
+    const track = selectedTrack.value;
+    if (!track || recordingTrackId.value) return null;
+
+    const time = useTransportStore().currentTime;
+    const selected = track.clips.find(
+      (clip) => clip.id === selectedClipId.value,
+    );
+    const clip =
+      selected && findClipAt([selected], time)
+        ? selected
+        : findClipAt(track.clips, time);
+
+    return clip && splitClip(clip, time) ? { track, clip } : null;
+  }
+
+  const canSplit = computed(() => getClipToSplit() !== null);
+
+  const canDeleteClip = computed(
+    () => selectedClipId.value !== null && recordingTrackId.value === null,
+  );
+
+  const canUndo = computed(
+    () => undoStack.value.length > 0 && recordingTrackId.value === null,
+  );
+
+  const canRedo = computed(
+    () => redoStack.value.length > 0 && recordingTrackId.value === null,
+  );
+
+  function splitAtPlayhead() {
+    const target = getClipToSplit();
+    if (!target) return;
+
+    const pieces = splitClip(target.clip, useTransportStore().currentTime);
+    if (!pieces) return;
+
+    recordEdit();
+    target.track.clips = target.track.clips.flatMap((clip) =>
+      clip.id === target.clip.id ? pieces : [clip],
+    );
+    selectedClipId.value = null;
+    persistTracks();
+  }
+
+  function deleteSelectedClip() {
+    const track = selectedTrack.value;
+    const clipId = selectedClipId.value;
+    if (!track || !clipId || recordingTrackId.value) return;
+
+    recordEdit();
+    track.clips = removeClip(track.clips, clipId, rippleDelete.value);
+    selectedClipId.value = null;
+    persistTracks();
+  }
+
+  function setRippleDelete(value: boolean) {
+    rippleDelete.value = value;
   }
 
   function clearTracks() {
     tracks.value.clear();
     selectedTrackId.value = null;
+    selectedClipId.value = null;
     recordingTrackId.value = null;
+    clearHistory();
   }
 
   return {
@@ -381,6 +543,12 @@ export const useTrackStore = defineStore('track', () => {
     selectedTrackId,
     recordingTrackId,
     recordingStartTime,
+    selectedClipId,
+    rippleDelete,
+    canSplit,
+    canDeleteClip,
+    canUndo,
+    canRedo,
     sortedTracks,
     selectedTrack,
     recordingTrack,
@@ -404,6 +572,12 @@ export const useTrackStore = defineStore('track', () => {
     addRegion,
     deleteRegion,
     selectTrack,
+    selectClip,
+    splitAtPlayhead,
+    deleteSelectedClip,
+    setRippleDelete,
+    undo,
+    redo,
     clearTracks,
   };
 });

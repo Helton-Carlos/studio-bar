@@ -1,15 +1,25 @@
+import { getClipDuration } from '@/utils/clips';
 import type { Track } from '@/types/models';
-import type { ClipPosition } from '@/types/components';
+import type { ClipView } from '@/types/components';
 
-export function getClipPosition(
+export function getClipViews(
   track: Track,
   durationSeconds: number,
-): ClipPosition | null {
-  const buffer = track.audioBuffer;
-  if (!buffer || durationSeconds === 0) return null;
+): ClipView[] {
+  if (!track.audioBuffer || durationSeconds === 0) return [];
 
-  const left = (track.startTime / durationSeconds) * 100;
-  const width = (buffer.duration / durationSeconds) * 100;
+  return track.clips
+    .map((clip) => {
+      const left = (clip.start / durationSeconds) * 100;
+      const width = (getClipDuration(clip) / durationSeconds) * 100;
 
-  return { left, width: Math.min(width, 100 - left) };
+      return {
+        id: clip.id,
+        sourceStart: clip.sourceStart,
+        sourceEnd: clip.sourceEnd,
+        left,
+        width: Math.min(width, 100 - left),
+      };
+    })
+    .filter((view) => view.width > 0);
 }

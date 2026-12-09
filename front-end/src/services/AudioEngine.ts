@@ -3,6 +3,7 @@ import type { PlayingTrack } from '@/types/audio';
 import { BEATS_PER_BAR } from '@/constants/timeline';
 import { getTrackMix } from '@/utils/mix';
 import { createEffectChain } from '@services/EffectsEngine';
+import { scheduleClips, stopScheduledClips } from '@services/ClipScheduler';
 
 const SCHEDULER_INTERVAL_MS = 25;
 const LOOKAHEAD_SECONDS = 0.1;
@@ -51,14 +52,8 @@ class AudioEngine {
     const hasSolo = tracks.some((track) => track.solo);
 
     for (const track of tracks) {
-      const buffer = track.audioBuffer;
-      if (!buffer) continue;
+      if (!track.audioBuffer || track.clips.length === 0) continue;
 
-      const trackOffset = offsetSeconds - track.startTime;
-      if (trackOffset >= buffer.duration) continue;
-
-      const source = context.createBufferSource();
-      source.buffer = buffer;
       const gain = context.createGain();
       const panner = context.createStereoPanner();
 
@@ -67,18 +62,18 @@ class AudioEngine {
       panner.pan.value = mix.pan;
 
       const chain = createEffectChain(context, track.effects);
-
-      source.connect(chain.input);
       chain.output.connect(gain);
       gain.connect(panner).connect(context.destination);
 
-      if (trackOffset >= 0) {
-        source.start(context.currentTime, trackOffset);
-      } else {
-        source.start(context.currentTime - trackOffset);
-      }
+      const scheduled = scheduleClips(
+        context,
+        track,
+        chain.input,
+        offsetSeconds,
+        context.currentTime,
+      );
 
-      this.playing.set(track.id, { source, chain, gain, panner });
+      this.playing.set(track.id, { scheduled, chain, gain, panner });
     }
   }
 
@@ -112,9 +107,8 @@ class AudioEngine {
   }
 
   stopTracks() {
-    for (const { source, chain, gain, panner } of this.playing.values()) {
-      source.stop();
-      source.disconnect();
+    for (const { scheduled, chain, gain, panner } of this.playing.values()) {
+      stopScheduledClips(scheduled);
       chain.dispose();
       gain.disconnect();
       panner.disconnect();

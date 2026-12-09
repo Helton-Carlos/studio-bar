@@ -8,6 +8,8 @@ import {
   WAV_YIELD_EVERY_SAMPLES,
 } from '@/constants/export';
 import { createEffectChain } from '@services/EffectsEngine';
+import { scheduleClips } from '@services/ClipScheduler';
+import { getTrackEnd } from '@/utils/clips';
 import { getTrackMix } from '@/utils/mix';
 import { ErrorType, StudioError } from '@/types/models';
 import type { Track } from '@/types/models';
@@ -36,7 +38,10 @@ class ExportService {
   getAudibleTracks(tracks: Track[]): Track[] {
     const hasSolo = tracks.some((track) => track.solo);
     return tracks.filter(
-      (track) => track.audioBuffer && getTrackMix(track, hasSolo).gain > 0,
+      (track) =>
+        track.audioBuffer &&
+        track.clips.length > 0 &&
+        getTrackMix(track, hasSolo).gain > 0,
     );
   }
 
@@ -51,9 +56,7 @@ class ExportService {
       ),
     );
 
-    const end = Math.max(
-      ...audible.map((track) => track.startTime + track.audioBuffer!.duration),
-    );
+    const end = Math.max(...audible.map(getTrackEnd));
     return end + (hasTail ? EFFECT_TAIL_SECONDS : 0);
   }
 
@@ -109,19 +112,15 @@ class ExportService {
 
     for (const track of audible) {
       const mix = getTrackMix(track, hasSolo);
-      const source = context.createBufferSource();
-      source.buffer = track.audioBuffer;
-
       const chain = createEffectChain(context, track.effects);
       const gain = context.createGain();
       const panner = context.createStereoPanner();
       gain.gain.value = mix.gain;
       panner.pan.value = mix.pan;
 
-      source.connect(chain.input);
       chain.output.connect(gain);
       gain.connect(panner).connect(context.destination);
-      source.start(track.startTime);
+      scheduleClips(context, track, chain.input, 0, 0);
     }
 
     const rendered = await context.startRendering();
@@ -157,7 +156,11 @@ class ExportService {
     const right = toInt16(mix.right);
     const parts: Uint8Array<ArrayBuffer>[] = [];
 
-    for (let start = 0, block = 0; start < left.length; start += MP3_BLOCK_SIZE, block++) {
+    for (
+      let start = 0, block = 0;
+      start < left.length;
+      start += MP3_BLOCK_SIZE, block++
+    ) {
       const end = start + MP3_BLOCK_SIZE;
       const encoded = encoder.encodeBuffer(
         left.subarray(start, end),
@@ -214,12 +217,19 @@ class ExportService {
     for (let i = 0; i < frames; i++) {
       for (const channel of [mix.left, mix.right]) {
         const clamped = Math.max(-1, Math.min(1, channel[i]));
-        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+        view.setInt16(
+          offset,
+          clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff,
+          true,
+        );
         offset += 2;
       }
 
       if (i % WAV_YIELD_EVERY_SAMPLES === 0) {
-        onProgress({ stage: 'encoding', percent: Math.round((i / frames) * 100) });
+        onProgress({
+          stage: 'encoding',
+          percent: Math.round((i / frames) * 100),
+        });
         await nextTick();
       }
     }

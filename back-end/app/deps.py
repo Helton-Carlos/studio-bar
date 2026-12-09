@@ -1,26 +1,8 @@
-from typing import Annotated
-
-from fastapi import Depends
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import DbDep, SettingsDep
-from app.core.errors import NotFoundError, UnauthorizedError
-from app.core.security import decode_access_token
-from app.models import Project, Track, User
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
-
-
-def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbDep, settings: SettingsDep) -> User:
-    user_id = decode_access_token(token, settings.secret_key)
-    user = db.get(User, user_id) if user_id else None
-    if user is None:
-        raise UnauthorizedError("Invalid or expired token")
-    return user
-
-
-CurrentUser = Annotated[User, Depends(get_current_user)]
+from app.core.errors import NotFoundError
+from app.models import Project, Track
+from app.modules.users.models import User
 
 
 def get_owned_project(db: Session, user: User, project_id: str) -> Project:

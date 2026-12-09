@@ -1,8 +1,9 @@
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
-from pydantic.alias_generators import to_camel
+from pydantic import Field, StringConstraints, field_validator, model_validator
+
+from app.core.schemas import CamelModel
 
 InstrumentId = Literal["electric-guitar", "acoustic-guitar", "keyboard", "drums", "voice"]
 EffectId = Literal["lowcut", "compressor", "deesser", "equalizer", "distortion", "chorus", "delay", "reverb"]
@@ -11,31 +12,6 @@ EntityId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
 Percent = Annotated[int, Field(ge=0, le=100)]
-
-
-class CamelModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
-
-
-class RegisterRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.lower()
-
-
-class UserOut(CamelModel):
-    id: str
-    email: str
-    created_at: datetime
-
-
-class TokenOut(BaseModel):
-    access_token: str
-    token_type: Literal["bearer"] = "bearer"
 
 
 class TrackEffect(CamelModel):

@@ -4,7 +4,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import ConflictError
 from app.core.dependencies import DbDep, SettingsDep, StorageDep
-from app.deps import CurrentUser, get_owned_project, get_owned_track
+from app.modules.auth.dependencies import CurrentUser
+from app.deps import get_owned_project, get_owned_track
 from app.models import Track
 from app.schemas import TrackCreate, TrackOut, TrackUpdate
 

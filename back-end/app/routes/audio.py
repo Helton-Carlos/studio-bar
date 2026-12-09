@@ -10,7 +10,8 @@ from app.core.errors import (
     UnsupportedMediaTypeError,
 )
 from app.core.dependencies import DbDep, SettingsDep, StorageDep
-from app.deps import CurrentUser, get_owned_track
+from app.modules.auth.dependencies import CurrentUser
+from app.deps import get_owned_track
 from app.schemas import TrackOut
 from app.modules.audio.sniffing import ALLOWED_CONTENT_TYPES, HEADER_BYTES, normalize_declared_type, sniff_content_type
 

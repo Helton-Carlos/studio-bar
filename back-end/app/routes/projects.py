@@ -4,8 +4,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import ConflictError
 from app.core.dependencies import DbDep, StorageDep
-from app.deps import CurrentUser, get_owned_project
-from app.models import Project, utc_now
+from app.modules.auth.dependencies import CurrentUser
+from app.deps import get_owned_project
+from app.core.database import utc_now
+from app.models import Project
 from app.schemas import ProjectCreate, ProjectOut, ProjectUpdate
 
 router = APIRouter(prefix="/projects", tags=["projects"])

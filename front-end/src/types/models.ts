@@ -65,31 +65,3 @@ export class StudioError extends Error {
     this.userMessage = userMessage;
   }
 }
-
-export interface TrackProps {
-  id: string;
-  name: string;
-  audioBuffer: AudioBuffer | null;
-  volume: number;
-  pan: number;
-  mute: boolean;
-  solo: boolean;
-  color: string;
-}
-
-export interface ChannelStripProps {
-  trackId: string;
-  volume: number;
-  pan: number;
-  mute: boolean;
-  solo: boolean;
-  level: number;
-}
-
-export interface WaveformProps {
-  audioBuffer: AudioBuffer;
-  currentTime: number;
-  width: number;
-  height: number;
-  color: string;
-}

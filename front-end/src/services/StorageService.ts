@@ -1,16 +1,6 @@
-﻿import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+﻿import { openDB, type IDBPDatabase } from 'idb';
 import type { Project, StoredTrack } from '@/types/models';
-
-interface StudioDB extends DBSchema {
-  audio: {
-    key: string;
-    value: {
-      key: string;
-      blob: Blob;
-      createdAt: Date;
-    };
-  };
-}
+import type { StudioDB, StorageUsage } from '@/types/storage';
 
 class StorageService {
   private dbName = 'StudioDB';
@@ -134,11 +124,7 @@ class StorageService {
     await tx.done;
   }
 
-  async getStorageEstimate(): Promise<{
-    usage: number;
-    quota: number;
-    percent: number;
-  }> {
+  async getStorageEstimate(): Promise<StorageUsage> {
     if ('storage' in navigator && 'estimate' in navigator.storage) {
       const estimate = await navigator.storage.estimate();
       const usage = estimate.usage || 0;

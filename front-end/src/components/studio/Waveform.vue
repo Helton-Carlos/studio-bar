@@ -4,11 +4,9 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
+import type { WaveformProps } from '@/types/components';
 
-const props = defineProps<{
-  buffer: AudioBuffer;
-  color: string;
-}>();
+const props = defineProps<WaveformProps>();
 
 const SAMPLE_STRIDE_TARGET = 50;
 

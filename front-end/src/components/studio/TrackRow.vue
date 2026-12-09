@@ -109,11 +109,9 @@ import { computed } from 'vue';
 import Waveform from '@/components/studio/Waveform.vue';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
-import type { Track } from '@/types/models';
+import type { TrackRowProps } from '@/types/components';
 
-const props = defineProps<{
-  track: Track;
-}>();
+const props = defineProps<TrackRowProps>();
 
 const trackStore = useTrackStore();
 const transport = useTransportStore();

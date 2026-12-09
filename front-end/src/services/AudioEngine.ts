@@ -1,4 +1,5 @@
 import type { Track } from '@/types/models';
+import type { PlayingTrack, TrackMix } from '@/types/audio';
 
 const BEATS_PER_BAR = 4;
 const SCHEDULER_INTERVAL_MS = 25;
@@ -8,12 +9,6 @@ const CLICK_PEAK_GAIN = 0.8;
 const ACCENT_FREQUENCY_HZ = 1500;
 const BEAT_FREQUENCY_HZ = 1000;
 const MIX_SMOOTHING_SECONDS = 0.01;
-
-interface PlayingTrack {
-  source: AudioBufferSourceNode;
-  gain: GainNode;
-  panner: StereoPannerNode;
-}
 
 class AudioEngine {
   private context: AudioContext | null = null;
@@ -44,7 +39,7 @@ class AudioEngine {
     return this.getContext().decodeAudioData(data);
   }
 
-  private mixValues(track: Track, hasSolo: boolean) {
+  private mixValues(track: Track, hasSolo: boolean): TrackMix {
     const isAudible = !track.mute && (!hasSolo || track.solo);
     return {
       gain: isAudible ? track.volume / 100 : 0,

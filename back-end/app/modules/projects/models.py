@@ -1,10 +1,14 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, new_id, utc_now
 from app.modules.users.models import User
+
+if TYPE_CHECKING:
+    from app.modules.tracks.models import Track
 
 
 class Project(Base):

@@ -6,13 +6,10 @@
     "allowArbitraryExtensions": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@components/*": ["./src/components/*"],
       "@views/*": ["./src/views/*"],
       "@stores/*": ["./src/stores/*"],
       "@services/*": ["./src/services/*"],
-      "@mocks/*": ["./src/mocks/*"],
-      "@utils/*": ["./src/utils/*"],
-      "@composables/*": ["./src/composables/*"]
+      "@mocks/*": ["./src/mocks/*"]
     },
     "noUnusedLocals": true,
     "noUnusedParameters": true,

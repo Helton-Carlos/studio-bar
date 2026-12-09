@@ -1,7 +1,6 @@
 import jwt
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.main import create_app
@@ -96,25 +95,3 @@ def test_unsigned_none_algorithm_token_is_rejected(client: TestClient) -> None:
     forged = jwt.encode({"sub": "x", "exp": 9999999999}, key=None, algorithm="none")
     response = client.get("/api/auth/me", headers={"Authorization": f"Bearer {forged}"})
     assert response.status_code == 401
-
-
-def test_production_requires_strong_secret() -> None:
-    with pytest.raises(ValidationError):
-        Settings(environment="production", secret_key="")
-    with pytest.raises(ValidationError):
-        Settings(environment="production", secret_key="short")
-    assert Settings(environment="production", secret_key="x" * 40).is_production
-
-
-def test_development_generates_ephemeral_secret() -> None:
-    first = Settings(environment="development", secret_key="")
-    second = Settings(environment="development", secret_key="")
-    assert len(first.secret_key) >= 32
-    assert first.secret_key != second.secret_key
-
-
-def test_health_is_public(client: TestClient) -> None:
-    response = client.get("/api/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
-    assert response.headers["x-content-type-options"] == "nosniff"

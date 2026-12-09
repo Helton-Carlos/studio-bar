@@ -7,7 +7,7 @@ from app.core.config import Settings
 from app.core.errors import register_error_handlers
 from app.core.database import Base, build_engine, build_session_factory
 from app.routes import audio, auth, health, projects, tracks
-from app.storage import AudioStorage
+from app.core.storage import AudioStorage
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

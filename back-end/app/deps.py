@@ -1,38 +1,15 @@
-from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings
+from app.core.dependencies import DbDep, SettingsDep
 from app.core.errors import NotFoundError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.models import Project, Track, User
-from app.storage import AudioStorage
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
-
-
-def get_settings(request: Request) -> Settings:
-    return request.app.state.settings
-
-
-def get_storage(request: Request) -> AudioStorage:
-    return request.app.state.storage
-
-
-def get_db(request: Request) -> Iterator[Session]:
-    session = request.app.state.session_factory()
-    try:
-        yield session
-    finally:
-        session.close()
-
-
-SettingsDep = Annotated[Settings, Depends(get_settings)]
-StorageDep = Annotated[AudioStorage, Depends(get_storage)]
-DbDep = Annotated[Session, Depends(get_db)]
 
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbDep, settings: SettingsDep) -> User:

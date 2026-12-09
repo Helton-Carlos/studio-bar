@@ -3,7 +3,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import ConflictError
-from app.deps import CurrentUser, DbDep, StorageDep, get_owned_project
+from app.core.dependencies import DbDep, StorageDep
+from app.deps import CurrentUser, get_owned_project
 from app.models import Project, utc_now
 from app.schemas import ProjectCreate, ProjectOut, ProjectUpdate
 

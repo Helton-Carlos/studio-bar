@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
-from app.storage import normalize_declared_type, sniff_content_type
+from app.modules.audio.sniffing import normalize_declared_type, sniff_content_type
 from tests.conftest import WAV_BYTES, WEBM_BYTES
 
 

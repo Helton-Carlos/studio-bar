@@ -7,7 +7,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import ConflictError, ForbiddenError, UnauthorizedError
 from app.core.security import create_access_token, hash_password, verify_dummy, verify_password
-from app.deps import CurrentUser, DbDep, SettingsDep
+from app.core.dependencies import DbDep, SettingsDep
+from app.deps import CurrentUser
 from app.models import User
 from app.schemas import RegisterRequest, TokenOut, UserOut
 

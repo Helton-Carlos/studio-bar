@@ -9,9 +9,10 @@ from app.core.errors import (
     PayloadTooLargeError,
     UnsupportedMediaTypeError,
 )
-from app.deps import CurrentUser, DbDep, SettingsDep, StorageDep, get_owned_track
+from app.core.dependencies import DbDep, SettingsDep, StorageDep
+from app.deps import CurrentUser, get_owned_track
 from app.schemas import TrackOut
-from app.storage import CONTENT_TYPE_EXTENSIONS, HEADER_BYTES, normalize_declared_type, sniff_content_type
+from app.modules.audio.sniffing import ALLOWED_CONTENT_TYPES, HEADER_BYTES, normalize_declared_type, sniff_content_type
 
 router = APIRouter(tags=["audio"])
 
@@ -31,7 +32,7 @@ async def upload_audio(
 ) -> TrackOut:
     track = get_owned_track(db, user, track_id)
     declared = normalize_declared_type(request.headers.get("content-type"))
-    if declared not in CONTENT_TYPE_EXTENSIONS:
+    if declared not in ALLOWED_CONTENT_TYPES:
         raise UnsupportedMediaTypeError("Unsupported audio type")
     length = request.headers.get("content-length")
     if length is not None and length.isdigit() and int(length) > settings.max_audio_bytes:

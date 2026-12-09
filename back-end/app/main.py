@@ -7,7 +7,8 @@ from app.core.config import Settings
 from app.core.errors import register_error_handlers
 from app.core.database import Base, build_engine, build_session_factory
 from app.modules.auth.router import router as auth_router
-from app.routes import audio, health, projects, tracks
+from app.modules.projects.router import router as projects_router
+from app.routes import audio, health, tracks
 from app.core.storage import AudioStorage
 
 
@@ -46,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix="/api")
     api.include_router(health.router)
     api.include_router(auth_router)
-    api.include_router(projects.router)
+    api.include_router(projects_router)
     api.include_router(tracks.router)
     api.include_router(audio.router)
     app.include_router(api)

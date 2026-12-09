@@ -2,19 +2,20 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.core.errors import ConflictError
 from app.core.dependencies import DbDep, SettingsDep, StorageDep
-from app.modules.auth.dependencies import CurrentUser
-from app.deps import get_owned_project, get_owned_track
+from app.core.errors import ConflictError
+from app.deps import get_owned_track
 from app.models import Track
+from app.modules.auth.dependencies import CurrentUser
+from app.modules.projects.dependencies import ProjectServiceDep
 from app.schemas import TrackCreate, TrackOut, TrackUpdate
 
 router = APIRouter(tags=["tracks"])
 
 
 @router.get("/projects/{project_id}/tracks", response_model=list[TrackOut])
-def list_tracks(project_id: str, user: CurrentUser, db: DbDep) -> list[Track]:
-    return list(get_owned_project(db, user, project_id).tracks)
+def list_tracks(project_id: str, user: CurrentUser, projects: ProjectServiceDep) -> list[Track]:
+    return list(projects.get(user, project_id).tracks)
 
 
 @router.post(
@@ -26,10 +27,11 @@ def create_track(
     project_id: str,
     payload: TrackCreate,
     user: CurrentUser,
+    projects: ProjectServiceDep,
     db: DbDep,
     settings: SettingsDep,
 ) -> Track:
-    project = get_owned_project(db, user, project_id)
+    project = projects.get(user, project_id)
     count = db.scalar(select(func.count()).select_from(Track).where(Track.project_id == project.id))
     if count is not None and count >= settings.max_tracks_per_project:
         raise ConflictError(f"A project supports at most {settings.max_tracks_per_project} tracks")

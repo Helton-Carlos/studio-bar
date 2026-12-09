@@ -15,18 +15,14 @@
         aria-label="Voltar ao início"
         @click="goToStart"
       >
-        <svg viewBox="0 0 24 24" class="size-4 fill-current">
-          <path d="M6 5h2v14H6zM20 5v14L9 12z" />
-        </svg>
+        <SkipBack class="size-4 fill-current" />
       </button>
       <button
         class="btn btn-neutral btn-sm join-item"
         aria-label="Parar"
         @click="stop"
       >
-        <svg viewBox="0 0 24 24" class="size-4 fill-current">
-          <path d="M6 6h12v12H6z" />
-        </svg>
+        <Square class="size-4 fill-current" />
       </button>
       <button
         class="btn btn-sm join-item"
@@ -34,17 +30,18 @@
         :aria-label="transport.isPlaying ? 'Pausar' : 'Reproduzir'"
         @click="togglePlay"
       >
-        <svg viewBox="0 0 24 24" class="size-4 fill-current">
-          <path v-if="transport.isPlaying" d="M6 5h4v14H6zM14 5h4v14h-4z" />
-          <path v-else d="M8 5v14l11-7z" />
-        </svg>
+        <Pause v-if="transport.isPlaying" class="size-4 fill-current" />
+        <Play v-else class="size-4 fill-current" />
       </button>
     </div>
 
     <div
       class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
     >
-      <div class="text-xs uppercase leading-none text-base-content/40">
+      <div
+        class="flex items-center gap-1 text-xs uppercase leading-none text-base-content/40"
+      >
+        <Clock class="size-3" />
         Tempo
       </div>
       <div
@@ -58,7 +55,10 @@
     <div
       class="rounded border border-base-300 bg-base-300 px-3 py-1 shadow-inner"
     >
-      <div class="text-xs uppercase leading-none text-base-content/40">
+      <div
+        class="flex items-center gap-1 text-xs uppercase leading-none text-base-content/40"
+      >
+        <Music class="size-3" />
         Compasso
       </div>
       <div class="font-mono text-2xl leading-tight tabular-nums text-success">
@@ -69,6 +69,7 @@
     <div
       class="flex items-center gap-2 rounded border border-base-300 bg-base-100 px-2 py-1 text-xs"
     >
+      <Gauge class="size-4 text-base-content/50" />
       <span class="text-base-content/50">BPM</span>
       <input
         type="number"
@@ -85,13 +86,15 @@
 
     <div class="flex items-center gap-2">
       <button
-        class="btn btn-xs"
+        class="btn btn-xs gap-1"
         :class="transport.metronomeEnabled ? 'btn-primary' : 'btn-neutral'"
         :aria-pressed="transport.metronomeEnabled"
         @click="toggleMetronome"
       >
+        <Metronome class="size-3.5" />
         Metrônomo
       </button>
+      <Volume2 class="size-4 text-base-content/50" />
       <input
         type="range"
         min="0"
@@ -108,6 +111,17 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import {
+  Clock,
+  Gauge,
+  Metronome,
+  Music,
+  Pause,
+  Play,
+  SkipBack,
+  Square,
+  Volume2,
+} from '@lucide/vue';
 import { audioEngine } from '@services/AudioEngine';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';

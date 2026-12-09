@@ -23,7 +23,7 @@
             aria-label="Excluir faixa"
             @click="trackStore.deleteTrack(track.id)"
           >
-            ✕
+            <Trash2 class="size-3.5" />
           </button>
         </div>
 
@@ -35,10 +35,12 @@
             aria-label="REC - gravar nesta faixa"
             @click="toggleRecord"
           >
-            <span
-              class="size-2.5 rounded-full"
-              :class="isRecording ? 'bg-white' : 'bg-error'"
-            ></span>
+            <Circle
+              class="size-3"
+              :class="
+                isRecording ? 'fill-white text-white' : 'fill-error text-error'
+              "
+            />
           </button>
           <button
             class="btn btn-xs w-7"
@@ -63,7 +65,7 @@
             class="flex items-center gap-1 text-xs text-base-content/60"
             :title="`Volume ${track.volume}`"
           >
-            <span>Vol</span>
+            <Volume2 class="size-3.5 shrink-0" />
             <input
               type="range"
               min="0"
@@ -77,7 +79,7 @@
             class="flex items-center gap-1 text-xs text-base-content/60"
             :title="`Pan ${panLabel}`"
           >
-            <span>Pan</span>
+            <ArrowLeftRight class="size-3.5 shrink-0" />
             <input
               type="range"
               min="-100"
@@ -142,6 +144,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { ArrowLeftRight, Circle, Trash2, Volume2 } from '@lucide/vue';
 import Waveform from '@/components/studio/Waveform.vue';
 import { useInputLevel } from '@/composables/useInputLevel';
 import { useTrackStore } from '@stores/trackStore';

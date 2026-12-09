@@ -3,13 +3,20 @@
     <div class="max-w-7xl mx-auto">
       <div class="flex items-center justify-between mb-8">
         <div>
-          <h1 class="text-4xl font-bold mb-2">🎵 Studio de Gravação</h1>
+          <h1 class="mb-2 flex items-center gap-3 text-4xl font-bold">
+            <AudioLines class="size-9 text-primary" />
+            Studio de Gravação
+          </h1>
           <p class="text-base-content/60">
             Grave seu próprio CD de forma caseira
           </p>
         </div>
-        <button class="btn btn-primary" @click="showNewProjectModal = true">
-          + Novo Projeto
+        <button
+          class="btn btn-primary gap-2"
+          @click="showNewProjectModal = true"
+        >
+          <Plus class="size-5" />
+          Novo Projeto
         </button>
       </div>
 
@@ -19,7 +26,11 @@
 
       <div v-else-if="sortedProjects.length === 0" class="text-center py-12">
         <p class="text-base-content/60 mb-4">Nenhum projeto encontrado</p>
-        <button class="btn btn-outline" @click="showNewProjectModal = true">
+        <button
+          class="btn btn-outline gap-2"
+          @click="showNewProjectModal = true"
+        >
+          <Plus class="size-5" />
           Criar seu primeiro projeto
         </button>
       </div>
@@ -33,23 +44,37 @@
         >
           <div class="card-body">
             <h3 class="card-title">{{ project.name }}</h3>
-            <div class="text-sm text-base-content/60 space-y-1">
-              <p>BPM: {{ project.bpm }}</p>
-              <p>Faixas: {{ project.trackIds.length }}</p>
-              <p>Duração: {{ formatDuration(project.duration) }}</p>
-              <p>Atualizado: {{ formatDate(project.updatedAt) }}</p>
-            </div>
+            <ul class="space-y-1.5 text-sm text-base-content/60">
+              <li class="flex items-center gap-2">
+                <Gauge class="size-4" />
+                BPM: {{ project.bpm }}
+              </li>
+              <li class="flex items-center gap-2">
+                <Layers class="size-4" />
+                Faixas: {{ project.trackIds.length }}
+              </li>
+              <li class="flex items-center gap-2">
+                <Clock class="size-4" />
+                Duração: {{ formatDuration(project.duration) }}
+              </li>
+              <li class="flex items-center gap-2">
+                <Calendar class="size-4" />
+                Atualizado: {{ formatDate(project.updatedAt) }}
+              </li>
+            </ul>
             <div class="card-actions justify-end mt-2">
               <button
-                class="btn btn-sm btn-ghost"
+                class="btn btn-sm btn-ghost gap-1.5"
                 @click.stop="renameProject(project)"
               >
+                <Pencil class="size-4" />
                 Renomear
               </button>
               <button
-                class="btn btn-sm btn-error"
+                class="btn btn-sm btn-error gap-1.5"
                 @click.stop="deleteProject(project.id)"
               >
+                <Trash2 class="size-4" />
                 Excluir
               </button>
             </div>
@@ -86,10 +111,12 @@
         </fieldset>
 
         <div class="modal-action">
-          <button class="btn" @click="showNewProjectModal = false">
+          <button class="btn gap-1.5" @click="showNewProjectModal = false">
+            <X class="size-4" />
             Cancelar
           </button>
-          <button class="btn btn-primary" @click="createNewProject">
+          <button class="btn btn-primary gap-1.5" @click="createNewProject">
+            <Check class="size-4" />
             Criar
           </button>
         </div>
@@ -104,6 +131,18 @@ import { ref, onMounted } from 'vue';
 import { useProjectStore } from '@stores/projectStore';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
+import {
+  AudioLines,
+  Calendar,
+  Check,
+  Clock,
+  Gauge,
+  Layers,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from '@lucide/vue';
 import type { Project } from '@/types/models';
 
 const router = useRouter();

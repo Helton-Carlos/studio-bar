@@ -8,14 +8,26 @@
 
   <div v-else class="flex h-screen flex-col bg-base-100">
     <header
-      class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3 text-xs"
+      class="flex h-12 shrink-0 items-center gap-3 border-b border-base-300 bg-base-300 px-3"
     >
-      <button class="btn btn-ghost btn-xs" @click="goToDashboard">
-        ← Projetos
+      <button
+        class="btn btn-ghost btn-sm gap-2 pl-2"
+        aria-label="Voltar para os projetos"
+        @click="goToDashboard"
+      >
+        <ArrowLeft class="size-4" />
+        Projetos
       </button>
-      <h1 class="text-sm font-semibold">{{ project.name }}</h1>
+      <span class="h-5 w-px bg-base-content/20"></span>
+      <h1 class="flex items-center gap-2 text-sm font-semibold">
+        <AudioLines class="size-4 text-primary" />
+        {{ project.name }}
+      </h1>
       <span class="flex-1"></span>
-      <button class="btn btn-primary btn-xs" disabled>Exportar</button>
+      <button class="btn btn-primary btn-sm gap-2" disabled>
+        <Download class="size-4" />
+        Exportar
+      </button>
     </header>
 
     <TransportBar />
@@ -24,13 +36,15 @@
       class="flex h-9 shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-3 text-xs"
     >
       <button
-        class="btn btn-neutral btn-xs"
+        class="btn btn-neutral btn-xs gap-1"
         :disabled="!canAddTrack"
         @click="addTrack"
       >
-        + Faixa
+        <Plus class="size-3.5" />
+        Faixa
       </button>
-      <span class="text-base-content/60">
+      <span class="flex items-center gap-1.5 text-base-content/60">
+        <Layers class="size-3.5" />
         Faixas {{ sortedTracks.length }}/{{ MAX_TRACKS }}
       </span>
     </div>
@@ -57,8 +71,12 @@
     <div v-if="errorMessage" class="toast toast-end z-50">
       <div class="alert alert-error">
         <span>{{ errorMessage }}</span>
-        <button class="btn btn-ghost btn-xs" @click="trackStore.clearError()">
-          ✕
+        <button
+          class="btn btn-ghost btn-xs"
+          aria-label="Fechar aviso"
+          @click="trackStore.clearError()"
+        >
+          <X class="size-4" />
         </button>
       </div>
     </div>
@@ -69,6 +87,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
+import { ArrowLeft, AudioLines, Download, Layers, Plus, X } from '@lucide/vue';
 import OverviewBar from '@/components/studio/OverviewBar.vue';
 import TimelineRuler from '@/components/studio/TimelineRuler.vue';
 import TrackRow from '@/components/studio/TrackRow.vue';

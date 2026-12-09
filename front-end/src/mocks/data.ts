@@ -1,4 +1,4 @@
-﻿import type { Project, Track } from '@/types/models';
+import type { Project, Track } from '@/types/models';
 
 export const generateTrackColor = (): string => {
   const colors = [
@@ -50,6 +50,8 @@ export const mockTracks: Map<string, Track> = new Map([
       projectId: '1',
       name: 'Vocals',
       color: '#ef4444',
+      instrument: null,
+      effects: [],
       audioBlob: null,
       audioBuffer: null,
       startTime: 0,
@@ -68,6 +70,8 @@ export const mockTracks: Map<string, Track> = new Map([
       projectId: '1',
       name: 'Guitar',
       color: '#3b82f6',
+      instrument: null,
+      effects: [],
       audioBlob: null,
       audioBuffer: null,
       startTime: 0,
@@ -86,6 +90,8 @@ export const mockTracks: Map<string, Track> = new Map([
       projectId: '2',
       name: 'Piano',
       color: '#8b5cf6',
+      instrument: null,
+      effects: [],
       audioBlob: null,
       audioBuffer: null,
       startTime: 0,

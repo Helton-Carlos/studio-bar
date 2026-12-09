@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia';
 import { ArrowLeft, AudioLines, Download, Layers, Plus } from '@lucide/vue';
 import OverviewBar from '@/components/studio/OverviewBar.vue';
 import TimelineRuler from '@/components/studio/TimelineRuler.vue';
+import TrackInspector from '@/components/studio/TrackInspector.vue';
 import TrackRow from '@/components/studio/TrackRow.vue';
 import TransportBar from '@/components/studio/TransportBar.vue';
 import { useTransportClock } from '@/composables/useTransportClock';
@@ -129,22 +130,26 @@ async function addTrack() {
       </span>
     </div>
 
-    <main class="flex-1 overflow-auto">
-      <div class="relative min-w-225">
-        <TimelineRuler />
+    <div class="flex min-h-0 flex-1">
+      <main class="min-w-0 flex-1 overflow-auto">
+        <div class="relative min-w-225">
+          <TimelineRuler />
 
-        <TrackRow
-          v-for="track in sortedTracks"
-          :key="track.id"
-          :track="track"
-        />
+          <TrackRow
+            v-for="track in sortedTracks"
+            :key="track.id"
+            :track="track"
+          />
 
-        <div
-          class="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-primary"
-          :style="{ left: playheadLeft }"
-        ></div>
-      </div>
-    </main>
+          <div
+            class="pointer-events-none absolute bottom-0 top-0 z-20 w-px bg-primary"
+            :style="{ left: playheadLeft }"
+          ></div>
+        </div>
+      </main>
+
+      <TrackInspector />
+    </div>
 
     <OverviewBar />
   </div>

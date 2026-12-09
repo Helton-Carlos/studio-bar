@@ -11,6 +11,15 @@ import {
 import { generateTrackColor } from '@mocks/data';
 import { useTransportStore } from '@stores/transportStore';
 import { useDialogStore } from '@stores/dialogStore';
+import {
+  applyRecommendedEffects,
+  createInstrumentEffects,
+} from '@/utils/instruments';
+import type {
+  EffectId,
+  InstrumentId,
+  TrackEffectPatch,
+} from '@/types/instrument';
 
 export const useTrackStore = defineStore('track', () => {
   const tracks = ref<Map<string, Track>>(new Map());
@@ -57,6 +66,8 @@ export const useTrackStore = defineStore('track', () => {
       projectId: track.projectId,
       name: track.name,
       color: track.color,
+      instrument: track.instrument,
+      effects: track.effects.map((effect) => ({ ...effect })),
       startTime: track.startTime,
       volume: track.volume,
       pan: track.pan,
@@ -108,6 +119,8 @@ export const useTrackStore = defineStore('track', () => {
     for (const item of stored) {
       tracks.value.set(item.id, {
         ...item,
+        instrument: item.instrument ?? null,
+        effects: item.effects ?? [],
         audioBlob: null,
         audioBuffer: null,
       });
@@ -121,6 +134,8 @@ export const useTrackStore = defineStore('track', () => {
       projectId,
       name: name || `Track ${tracks.value.size + 1}`,
       color: generateTrackColor(),
+      instrument: null,
+      effects: [],
       audioBlob: null,
       audioBuffer: null,
       startTime: 0,
@@ -175,6 +190,43 @@ export const useTrackStore = defineStore('track', () => {
       track.pan = Math.max(-100, Math.min(100, pan));
       persistTracks();
     }
+  }
+
+  function setTrackInstrument(id: string, instrument: InstrumentId | null) {
+    const track = tracks.value.get(id);
+    if (!track) return;
+
+    track.instrument = instrument;
+    track.effects = instrument
+      ? createInstrumentEffects(instrument, track.effects)
+      : [];
+    selectedTrackId.value = id;
+    persistTracks();
+  }
+
+  function setTrackEffect(
+    id: string,
+    effectId: EffectId,
+    patch: TrackEffectPatch,
+  ) {
+    const effect = tracks.value
+      .get(id)
+      ?.effects.find((item) => item.id === effectId);
+    if (!effect) return;
+
+    if (patch.enabled !== undefined) effect.enabled = patch.enabled;
+    if (patch.amount !== undefined) {
+      effect.amount = Math.max(0, Math.min(100, patch.amount));
+    }
+    persistTracks();
+  }
+
+  function applyRecommendedToTrack(id: string) {
+    const track = tracks.value.get(id);
+    if (!track?.instrument) return;
+
+    track.effects = applyRecommendedEffects(track.instrument, track.effects);
+    persistTracks();
   }
 
   function toggleMute(id: string) {
@@ -339,6 +391,9 @@ export const useTrackStore = defineStore('track', () => {
     updateTrackName,
     updateTrackVolume,
     updateTrackPan,
+    setTrackInstrument,
+    setTrackEffect,
+    applyRecommendedToTrack,
     toggleMute,
     toggleSolo,
     reorderTrack,

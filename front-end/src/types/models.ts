@@ -1,4 +1,6 @@
-﻿export interface Project {
+﻿import type { InstrumentId, TrackEffect } from '@/types/instrument';
+
+export interface Project {
   id: string;
   name: string;
   bpm: number;
@@ -13,6 +15,8 @@ export interface Track {
   projectId: string;
   name: string;
   color: string;
+  instrument: InstrumentId | null;
+  effects: TrackEffect[];
   audioBlob: Blob | null;
   audioBuffer: AudioBuffer | null;
   startTime: number;

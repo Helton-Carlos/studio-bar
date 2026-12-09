@@ -1,6 +1,7 @@
 import type { Track } from '@/types/models';
 import type { PlayingTrack, TrackMix } from '@/types/audio';
 import { BEATS_PER_BAR } from '@/constants/timeline';
+import { createEffectChain } from '@services/EffectsEngine';
 
 const SCHEDULER_INTERVAL_MS = 25;
 const LOOKAHEAD_SECONDS = 0.1;
@@ -72,7 +73,11 @@ class AudioEngine {
       gain.gain.value = mix.gain;
       panner.pan.value = mix.pan;
 
-      source.connect(gain).connect(panner).connect(context.destination);
+      const chain = createEffectChain(context, track.effects);
+
+      source.connect(chain.input);
+      chain.output.connect(gain);
+      gain.connect(panner).connect(context.destination);
 
       if (trackOffset >= 0) {
         source.start(context.currentTime, trackOffset);
@@ -80,7 +85,13 @@ class AudioEngine {
         source.start(context.currentTime - trackOffset);
       }
 
-      this.playing.set(track.id, { source, gain, panner });
+      this.playing.set(track.id, { source, chain, gain, panner });
+    }
+  }
+
+  updateEffects(tracks: Track[]) {
+    for (const track of tracks) {
+      this.playing.get(track.id)?.chain.update(track.effects);
     }
   }
 
@@ -108,9 +119,10 @@ class AudioEngine {
   }
 
   stopTracks() {
-    for (const { source, gain, panner } of this.playing.values()) {
+    for (const { source, chain, gain, panner } of this.playing.values()) {
       source.stop();
       source.disconnect();
+      chain.dispose();
       gain.disconnect();
       panner.disconnect();
     }

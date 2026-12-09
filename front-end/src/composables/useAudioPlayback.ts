@@ -67,5 +67,13 @@ export function useAudioPlayback() {
     () => audioEngine.updateMix(playableTracks()),
   );
 
+  watch(
+    () =>
+      sortedTracks.value
+        .map((t) => `${t.id}:${JSON.stringify(t.effects)}`)
+        .join('|'),
+    () => audioEngine.updateEffects(playableTracks()),
+  );
+
   onBeforeUnmount(stopPlayback);
 }

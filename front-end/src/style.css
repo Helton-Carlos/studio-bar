@@ -88,6 +88,19 @@
   --font-size-min: 0.8125rem;
 }
 
+.select {
+  --font-size-min: 1rem;
+  padding-inline: 0.875rem 1.875rem;
+}
+
+.select-sm {
+  --font-size-min: 0.875rem;
+}
+
+.select-xs {
+  --font-size-min: 0.8125rem;
+}
+
 .card-body {
   --card-p: 1.625rem;
   --card-fs: 1rem;

@@ -1,4 +1,4 @@
-﻿import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { mockTracks, generateTrackColor } from '@mocks/data';
 import type { Track } from '@/types/models';
 
@@ -34,6 +34,8 @@ export const trackHandlers = [
       projectId: projectId as string,
       name: body.name || 'New Track',
       color: body.color || generateTrackColor(),
+      instrument: null,
+      effects: [],
       audioBlob: null,
       audioBuffer: null,
       startTime: 0,

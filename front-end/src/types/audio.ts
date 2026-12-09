@@ -1,5 +1,22 @@
+import type { TrackEffect } from '@/types/instrument';
+
+export interface EffectUnit {
+  input: AudioNode;
+  output: AudioNode;
+  apply(effect: TrackEffect, immediate: boolean): void;
+  dispose(): void;
+}
+
+export interface EffectChain {
+  input: AudioNode;
+  output: AudioNode;
+  update(effects: TrackEffect[]): void;
+  dispose(): void;
+}
+
 export interface PlayingTrack {
   source: AudioBufferSourceNode;
+  chain: EffectChain;
   gain: GainNode;
   panner: StereoPannerNode;
 }

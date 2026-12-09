@@ -6,9 +6,12 @@ import { useInputLevel } from '@/composables/useInputLevel';
 import { useDialogStore } from '@stores/dialogStore';
 import { useTrackStore } from '@stores/trackStore';
 import { useTransportStore } from '@stores/transportStore';
+import { INSTRUMENT_LIST } from '@/constants/instruments';
 import { TRACK_HEADER_WIDTH } from '@/constants/timeline';
 import { getClipPosition } from '@/utils/timeline';
+import { INSTRUMENT_ICONS, NO_INSTRUMENT_ICON } from '@/utils/instruments';
 import type { TrackRowProps } from '@/types/components';
+import type { InstrumentId } from '@/types/instrument';
 
 const METER_GAIN = 200;
 const LANE_TINT_PERCENT = 14;
@@ -21,6 +24,16 @@ const dialogStore = useDialogStore();
 
 const isRecording = computed(
   () => trackStore.recordingTrackId === props.track.id,
+);
+
+const isSelected = computed(
+  () => trackStore.selectedTrackId === props.track.id,
+);
+
+const instrumentIcon = computed(() =>
+  props.track.instrument
+    ? INSTRUMENT_ICONS[props.track.instrument]
+    : NO_INSTRUMENT_ICON,
 );
 
 const { level, isSilent } = useInputLevel(isRecording);
@@ -54,6 +67,14 @@ function renameTrack(event: Event) {
     return;
   }
   trackStore.updateTrackName(props.track.id, name);
+}
+
+function changeInstrument(event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+  trackStore.setTrackInstrument(
+    props.track.id,
+    value === '' ? null : (value as InstrumentId),
+  );
 }
 
 function changeVolume(event: Event) {
@@ -90,7 +111,9 @@ async function toggleRecord() {
   <div class="flex border-b border-base-300">
     <div
       class="flex shrink-0 border-r border-base-300 bg-base-200"
+      :class="{ 'ring-2 ring-inset ring-primary/60': isSelected }"
       :style="{ width: TRACK_HEADER_WIDTH }"
+      @click="trackStore.selectTrack(track.id)"
     >
       <div
         class="w-1.5 shrink-0"
@@ -113,6 +136,28 @@ async function toggleRecord() {
           >
             <Trash2 class="size-4.5" />
           </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <component
+            :is="instrumentIcon"
+            class="size-5 shrink-0 text-base-content/60"
+          />
+          <select
+            class="select select-sm min-w-0 flex-1"
+            :value="track.instrument ?? ''"
+            aria-label="Instrumento da faixa"
+            @change="changeInstrument"
+          >
+            <option value="">Escolher instrumento</option>
+            <option
+              v-for="item in INSTRUMENT_LIST"
+              :key="item.id"
+              :value="item.id"
+            >
+              {{ item.label }}
+            </option>
+          </select>
         </div>
 
         <div class="flex items-center gap-2.5">

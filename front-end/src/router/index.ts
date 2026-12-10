@@ -9,6 +9,11 @@ export const router = createRouter({
       component: () => import('@views/Dashboard.vue'),
     },
     {
+      path: '/login',
+      name: 'login',
+      component: () => import('@views/Login.vue'),
+    },
+    {
       path: '/studio/:id',
       name: 'studio',
       component: () => import('@views/Studio.vue'),

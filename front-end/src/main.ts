@@ -1,8 +1,9 @@
-﻿import { createApp } from 'vue';
+import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import '@/style.css';
 import App from '@/App.vue';
 import { router } from '@/router';
+import { useAuthStore } from '@stores/authStore';
 
 async function enableMocking() {
   if (import.meta.env.MODE !== 'development') {
@@ -20,5 +21,6 @@ enableMocking().then(() => {
 
   app.use(pinia);
   app.use(router);
+  useAuthStore().init();
   app.mount('#app');
 });

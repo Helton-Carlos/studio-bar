@@ -1,8 +1,10 @@
-﻿<script setup lang="ts">
-import { ref, onMounted } from 'vue';
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue';
 import { useProjectStore } from '@stores/projectStore';
 import { useDialogStore } from '@stores/dialogStore';
 import { usePwaStore } from '@stores/pwaStore';
+import { useSyncStore } from '@stores/syncStore';
+import AccountBar from '@/components/account/AccountBar.vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import {
@@ -24,7 +26,9 @@ const router = useRouter();
 const projectStore = useProjectStore();
 const dialogStore = useDialogStore();
 const pwaStore = usePwaStore();
+const syncStore = useSyncStore();
 const { sortedProjects, loading } = storeToRefs(projectStore);
+const { revision } = storeToRefs(syncStore);
 
 const showNewProjectModal = ref<boolean>(false);
 const newProjectName = ref<string>('');
@@ -33,7 +37,10 @@ const nameError = ref<string>('');
 
 onMounted(async () => {
   await projectStore.loadProjects();
+  void syncStore.sync();
 });
+
+watch(revision, () => projectStore.loadProjects(true));
 
 async function createNewProject() {
   if (!newProjectName.value.trim()) {
@@ -115,6 +122,7 @@ function formatDate(date: Date): string {
           </p>
         </div>
         <div class="flex items-center gap-3">
+          <AccountBar />
           <button
             v-if="pwaStore.canInstall"
             class="btn btn-outline gap-2"

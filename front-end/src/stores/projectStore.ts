@@ -1,7 +1,8 @@
-﻿import { defineStore } from 'pinia';
+import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Project } from '@/types/models';
 import { storageService } from '@services/StorageService';
+import { useSyncStore } from '@stores/syncStore';
 
 export const useProjectStore = defineStore('project', () => {
   const projects = ref<Project[]>([]);
@@ -14,8 +15,8 @@ export const useProjectStore = defineStore('project', () => {
     );
   });
 
-  async function loadProjects() {
-    loading.value = true;
+  async function loadProjects(silent = false) {
+    if (!silent) loading.value = true;
     try {
       projects.value = await storageService.loadAllProjectsMetadata();
     } catch (error) {
@@ -39,6 +40,7 @@ export const useProjectStore = defineStore('project', () => {
 
     await storageService.saveProjectMetadata(newProject);
     projects.value.push(newProject);
+    useSyncStore().enqueuePush(newProject.id);
 
     return newProject;
   }
@@ -61,6 +63,7 @@ export const useProjectStore = defineStore('project', () => {
   async function deleteProject(id: string) {
     await storageService.deleteProjectTracks(id);
     await storageService.deleteProjectMetadata(id);
+    useSyncStore().enqueueDeleteProject(id);
     projects.value = projects.value.filter((p) => p.id !== id);
 
     if (currentProject.value?.id === id) {
@@ -74,6 +77,7 @@ export const useProjectStore = defineStore('project', () => {
       project.name = name;
       project.updatedAt = new Date();
       await storageService.saveProjectMetadata(project);
+      useSyncStore().enqueuePush(id);
 
       if (currentProject.value?.id === id) {
         currentProject.value = { ...project };
@@ -85,6 +89,7 @@ export const useProjectStore = defineStore('project', () => {
     if (currentProject.value) {
       currentProject.value.updatedAt = new Date();
       await storageService.saveProjectMetadata(currentProject.value);
+      useSyncStore().enqueuePush(currentProject.value.id);
 
       const index = projects.value.findIndex(
         (p) => p.id === currentProject.value!.id,

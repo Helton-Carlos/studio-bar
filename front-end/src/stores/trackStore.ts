@@ -1,4 +1,4 @@
-﻿import { defineStore } from 'pinia';
+import { defineStore } from 'pinia';
 import { ref, computed, markRaw } from 'vue';
 import { StudioError } from '@/types/models';
 import type {
@@ -25,6 +25,7 @@ import {
 import { generateTrackColor } from '@mocks/data';
 import { useTransportStore } from '@stores/transportStore';
 import { useDialogStore } from '@stores/dialogStore';
+import { useSyncStore } from '@stores/syncStore';
 import {
   applyRecommendedEffects,
   createInstrumentEffects,
@@ -103,6 +104,7 @@ export const useTrackStore = defineStore('track', () => {
         activeProjectId.value,
         sortedTracks.value.map(toStoredTrack),
       );
+      useSyncStore().enqueuePush(activeProjectId.value);
     } catch {
       reportError('Não foi possível salvar as faixas do projeto.');
     }
@@ -206,6 +208,9 @@ export const useTrackStore = defineStore('track', () => {
     if (tracks.value.has(id)) {
       await storageService.deleteTrackAudio(id);
       tracks.value.delete(id);
+      if (activeProjectId.value) {
+        useSyncStore().enqueueDeleteTrack(activeProjectId.value, id);
+      }
       clearHistory();
 
       if (selectedTrackId.value === id) {

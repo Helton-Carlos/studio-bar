@@ -1,86 +1,85 @@
 import { http, HttpResponse } from 'msw';
-import { mockTracks, generateTrackColor } from '@mocks/data';
-import type { Track } from '@/types/models';
+import type { ApiTrack, TrackPayload } from '@/types/api';
+import { MAX_TRACKS } from '@/constants/timeline';
+import { mockDb, projectTracks, removeTrack } from '@mocks/db';
+import { generateTrackColor } from '@mocks/data';
+import { failure, isAuthorized, unauthorized } from '@mocks/http';
 
-const tracks = new Map(mockTracks);
+type TrackBody = Partial<TrackPayload> & { id?: string };
 
 export const trackHandlers = [
-  http.get('/api/projects/:projectId/tracks', ({ params }) => {
-    const { projectId } = params;
-    const projectTracks = Array.from(tracks.values()).filter(
-      (t) => t.projectId === projectId,
-    );
-
-    return HttpResponse.json(projectTracks);
+  http.get('/api/projects/:projectId/tracks', ({ request, params }) => {
+    if (!isAuthorized(request)) return unauthorized();
+    const projectId = String(params.projectId);
+    if (!mockDb.projects.has(projectId)) {
+      return failure(404, 'Project not found');
+    }
+    return HttpResponse.json(projectTracks(projectId));
   }),
 
-  http.get('/api/tracks/:id', ({ params }) => {
-    const { id } = params;
-    const track = tracks.get(id as string);
-
-    if (!track) {
-      return new HttpResponse(null, { status: 404 });
-    }
-
+  http.get('/api/tracks/:id', ({ request, params }) => {
+    if (!isAuthorized(request)) return unauthorized();
+    const track = mockDb.tracks.get(String(params.id));
+    if (!track) return failure(404, 'Track not found');
     return HttpResponse.json(track);
   }),
 
-  http.post('/api/projects/:projectId/tracks', async ({ params, request }) => {
-    const { projectId } = params;
-    const body = (await request.json()) as Partial<Track>;
-
-    const newTrack: Track = {
-      id: `track-${Date.now()}`,
-      projectId: projectId as string,
-      name: body.name || 'New Track',
-      color: body.color || generateTrackColor(),
-      instrument: null,
-      effects: [],
-      audioBlob: null,
-      audioBuffer: null,
-      clips: [],
-      volume: 80,
-      pan: 0,
-      mute: false,
-      solo: false,
-      order: body.order || 0,
-      regions: [],
-    };
-
-    tracks.set(newTrack.id, newTrack);
-
-    return HttpResponse.json(newTrack, { status: 201 });
-  }),
-
-  http.put('/api/tracks/:id', async ({ params, request }) => {
-    const { id } = params;
-    const body = (await request.json()) as Partial<Track>;
-
-    const track = tracks.get(id as string);
-
-    if (!track) {
-      return new HttpResponse(null, { status: 404 });
+  http.post('/api/projects/:projectId/tracks', async ({ request, params }) => {
+    if (!isAuthorized(request)) return unauthorized();
+    const projectId = String(params.projectId);
+    if (!mockDb.projects.has(projectId)) {
+      return failure(404, 'Project not found');
+    }
+    if (projectTracks(projectId).length >= MAX_TRACKS) {
+      return failure(409, `A project supports at most ${MAX_TRACKS} tracks`);
     }
 
-    const updatedTrack = {
-      ...track,
-      ...body,
-    };
-
-    tracks.set(id as string, updatedTrack);
-
-    return HttpResponse.json(updatedTrack);
-  }),
-
-  http.delete('/api/tracks/:id', ({ params }) => {
-    const { id } = params;
-
-    if (!tracks.has(id as string)) {
-      return new HttpResponse(null, { status: 404 });
+    const body = (await request.json()) as TrackBody;
+    const id = body.id ?? `track-${Date.now()}`;
+    if (mockDb.tracks.has(id)) {
+      return failure(409, 'Track id already exists');
     }
 
-    tracks.delete(id as string);
+    const track: ApiTrack = {
+      id,
+      projectId,
+      name: body.name?.trim() || 'New Track',
+      color: body.color ?? generateTrackColor(),
+      instrument: body.instrument ?? null,
+      effects: body.effects ?? [],
+      clips: body.clips ?? [],
+      volume: body.volume ?? 80,
+      pan: body.pan ?? 0,
+      mute: body.mute ?? false,
+      solo: body.solo ?? false,
+      order: body.order ?? 0,
+      hasAudio: false,
+      audioSize: null,
+      audioContentType: null,
+    };
+    mockDb.tracks.set(id, track);
+    return HttpResponse.json(track, { status: 201 });
+  }),
 
+  http.put('/api/tracks/:id', async ({ request, params }) => {
+    if (!isAuthorized(request)) return unauthorized();
+    const track = mockDb.tracks.get(String(params.id));
+    if (!track) return failure(404, 'Track not found');
+
+    const body = (await request.json()) as TrackBody;
+    const changes = { ...body };
+    delete changes.id;
+    const updated: ApiTrack = { ...track, ...changes };
+    mockDb.tracks.set(track.id, updated);
+    return HttpResponse.json(updated);
+  }),
+
+  http.delete('/api/tracks/:id', ({ request, params }) => {
+    if (!isAuthorized(request)) return unauthorized();
+    const id = String(params.id);
+    if (!mockDb.tracks.has(id)) return failure(404, 'Track not found');
+
+    removeTrack(id);
     return new HttpResponse(null, { status: 204 });
   }),
 ];

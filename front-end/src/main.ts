@@ -3,10 +3,11 @@ import { createPinia } from 'pinia';
 import '@/style.css';
 import App from '@/App.vue';
 import { router } from '@/router';
+import { USE_MOCKS } from '@/constants/api';
 import { useAuthStore } from '@stores/authStore';
 
 async function enableMocking() {
-  if (import.meta.env.MODE !== 'development') {
+  if (!USE_MOCKS) {
     return;
   }
 

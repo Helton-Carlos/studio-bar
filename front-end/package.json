@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mocks": "vite --mode mocks",
     "build": "vue-tsc -b && vite build",
     "generate-pwa-assets": "pwa-assets-generator",
     "lint": "eslint .",
